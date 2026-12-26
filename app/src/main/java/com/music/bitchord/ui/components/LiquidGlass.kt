@@ -26,6 +26,9 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalDensity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.music.bitchord.data.settings.AppSettings
+import com.music.bitchord.data.settings.GlassSettings
+import com.music.bitchord.data.settings.GlassTint
+import androidx.compose.ui.graphics.compositeOver
 import com.music.bitchord.ui.components.backdrop.Backdrop
 import com.music.bitchord.ui.components.backdrop.backdrops.LayerBackdrop
 import com.music.bitchord.ui.components.backdrop.drawBackdrop
@@ -224,27 +227,65 @@ fun Modifier.liquidGlass(
             .border(GLASS_EDGE_WIDTH, GLASS_EDGE_COLOR, shape)
     }
     val glassPerformance by AppSettings.glassPerformance.collectAsStateWithLifecycle()
+    val clearStyle by GlassSettings.clearGlassStyle.collectAsStateWithLifecycle()
+    val dark = MaterialTheme.colorScheme.surface.luminance() <= 0.5f
+    val opts = GlassSettings.options(clear = clearStyle, dark = dark)
+    val transparency by opts.transparency.collectAsStateWithLifecycle()
+    val blurSetting by opts.blur.collectAsStateWithLifecycle()
+    val saturation by opts.saturation.collectAsStateWithLifecycle()
+    val tintChoice by opts.tint.collectAsStateWithLifecycle()
+    val tintDarkness by opts.darkness.collectAsStateWithLifecycle()
+
     val backdrop = LocalAppBackdrop.current
     val exportedBackdrop = LocalGlassExport.current
     val density = LocalDensity.current
+    val accent = MaterialTheme.colorScheme.primary
+    val resolvedTint = tintChoice.resolveColor(dark = dark, accent = accent, songAccent = accent)
+    val overlayColor = if (tintChoice == GlassTint.NONE) {
+        if (clearStyle) clearGlassVeil(dark) else Color.Transparent
+    } else {
+        val base = if (clearStyle) clearGlassVeil(dark) else resolvedTint.copy(alpha = 0f)
+        resolvedTint.copy(alpha = (tintDarkness * (1f - transparency * 0.6f)).coerceIn(0f, 0.92f)).compositeOver(base)
+    }
+
+    if (clearStyle && !glassPerformance) {
+        val clearSurface = surfaceTint ?: if (tintChoice == GlassTint.NONE) {
+            clearGlassVeil(dark)
+        } else {
+            overlayColor
+        }
+        return clearLiquidGlass(
+            shape = shape,
+            backdrop = backdrop,
+            exportedBackdrop = exportedBackdrop,
+            surfaceColor = clearSurface,
+            blurDp = blurSetting,
+            saturation = saturation,
+            dark = dark,
+            caustic = if (dark) 0f else 1f,
+            resolution = if (glassPerformance) FROST_RESOLUTION_SCALE else 1f,
+        )
+    }
+
     val resolutionScale = if (glassPerformance) FROST_RESOLUTION_SCALE else GLASS_RESOLUTION_SCALE
-    val blurRadiusDp = if (glassPerformance) FROST_BLUR_RADIUS_DP else BLUR_RADIUS_DP
+    val blurRadiusDp = if (glassPerformance) maxOf(FROST_BLUR_RADIUS_DP, blurSetting) else blurSetting
     val blurPx = with(density) { blurRadiusDp.dp.toPx() } * resolutionScale
     val lensHeightPx = with(density) { (LENS_HEIGHT * LENS_MAX_DP).dp.toPx() } * resolutionScale
     val lensAmountPx = with(density) { (LENS_AMOUNT * LENS_MAX_DP).dp.toPx() } * resolutionScale
-    val themeTint = if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) {
-        Color(0xFFFAFAFA)
-    } else {
-        Color(0xFF121212)
+    val defaultThemeTint = if (dark) Color(0xFF121212) else Color(0xFFFAFAFA)
+    val classicAlpha = (1f - transparency).coerceIn(0.08f, 0.92f)
+    val surfaceTintColor = surfaceTint ?: when (tintChoice) {
+        GlassTint.DEFAULT -> defaultThemeTint.copy(alpha = (classicAlpha * 0.67f).coerceIn(0.06f, 0.85f))
+        GlassTint.NONE -> Color.Transparent
+        else -> resolvedTint.copy(alpha = (tintDarkness * classicAlpha).coerceIn(0f, 0.90f))
     }
-    val surfaceTintColor = surfaceTint ?: themeTint.copy(alpha = SURFACE_OPACITY)
 
     return drawBackdrop(
         backdrop = backdrop,
         shape = { shape },
         effects = {
-            colorControls(saturation = 1f + 0.5f * VIBRANCY)
-            blur(blurPx)
+            colorControls(saturation = saturation)
+            if (blurPx > 0f) blur(blurPx)
             if (!glassPerformance && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 lens(
                     refractionHeight = lensHeightPx,

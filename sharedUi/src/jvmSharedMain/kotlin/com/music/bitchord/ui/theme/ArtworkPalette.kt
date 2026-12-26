@@ -142,6 +142,30 @@ fun rememberArtworkPalette(
     )
 }
 
+/** Artwork-dependent controls distinguish loading from a final missing cover. */
+@Immutable
+data class ArtworkPlayerAnalysis(
+    val accent: Color?,
+    val topBandLuminance: Float?,
+    val unavailable: Boolean,
+)
+
+/**
+ * Provides artwork accent and top-band luminance for ReChord alternate player skins.
+ */
+@Composable
+fun rememberArtworkPlayerAnalysis(
+    imageUrl: String?,
+    artPx: Int = CARD_ART_PX,
+): ArtworkPlayerAnalysis {
+    val seed = rememberArtworkSeed(imageUrl, artPx)
+    return ArtworkPlayerAnalysis(
+        accent = seed?.toPalette(dark = true)?.accent,
+        topBandLuminance = seed?.topBandLuminance,
+        unavailable = imageUrl.isNullOrBlank(),
+    )
+}
+
 /**
  * Reads top-band relative luminance from the cached palette decode.
  * Returns raw artwork luminance without applying top scrim calculations.

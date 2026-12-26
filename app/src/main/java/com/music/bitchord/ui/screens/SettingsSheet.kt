@@ -276,6 +276,14 @@ fun SettingsScreen(
     val glassPerformance by AppSettings.glassPerformance.collectAsStateWithLifecycle()
     val progressiveBlur by AppSettings.progressiveBlur.collectAsStateWithLifecycle()
     val liquidGlassSupported = isGlassSupported()
+    val appStyle = com.music.bitchord.data.settings.AppStyle.of(liquidGlass && liquidGlassSupported, reduceDynamicBlur)
+    val speedVal by AppSettings.playbackSpeed.collectAsStateWithLifecycle()
+    val pitchVal by AppSettings.playbackPitchSemitones.collectAsStateWithLifecycle()
+    val tuningVal by AppSettings.concertTuning.collectAsStateWithLifecycle()
+    val nowPlayingLayout by com.music.bitchord.data.settings.NowPlayingLayoutSettings.layout.collectAsStateWithLifecycle()
+    var showSpeedPitchDialog by remember { mutableStateOf(false) }
+    var showGlassOptionsDialog by remember { mutableStateOf(false) }
+    var showNowPlayingLayoutDialog by remember { mutableStateOf(false) }
     val lyricsBlur by AppSettings.lyricsBlur.collectAsStateWithLifecycle()
     val animatedCanvas by AppSettings.animatedCanvas.collectAsStateWithLifecycle()
     val disableArtistVideo by AppSettings.disableArtistVideo.collectAsStateWithLifecycle()
@@ -1062,6 +1070,16 @@ fun SettingsScreen(
                     )
                 }
             }
+            val speedPitchTitle = stringResource(R.string.speed_pitch_title)
+            val speedPitchSummary = com.music.bitchord.playback.PlaybackTuning.formatSummary(speedVal, pitchVal, tuningVal)
+            row(speedPitchTitle, "speed", "pitch", "tempo", "432", "528", "tuning") {
+                SettingsRow(
+                    icon = SfIcons.Sliders,
+                    title = speedPitchTitle,
+                    subtitle = "$speedPitchSummary · ${stringResource(R.string.speed_pitch_subtitle)}",
+                    onClick = { showSpeedPitchDialog = true },
+                )
+            }
             val smartTrackBufferingTitle = stringResource(R.string.smart_track_buffering)
             row(smartTrackBufferingTitle, "buffer", "buffering", "offline", "download", "network", "storage") {
                 SettingsRow(
@@ -1362,6 +1380,69 @@ fun SettingsScreen(
                     onClick = { AppSettings.setDisableBlendEffects(!disableBlendEffects) },
                 )
             }
+            val appStyleTitle = stringResource(R.string.app_style)
+            val appStyleChoices = com.music.bitchord.data.settings.AppStyle.choices(liquidGlassSupported)
+            row(appStyleTitle, "glass", "frost", "solid", "blur", "liquid", "style") {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    SettingsRow(
+                        icon = SfIcons.AutoAwesome,
+                        title = appStyleTitle,
+                        subtitle = stringResource(
+                            when (appStyle) {
+                                com.music.bitchord.data.settings.AppStyle.GLASS -> R.string.app_style_glass
+                                com.music.bitchord.data.settings.AppStyle.FROST -> R.string.app_style_frost
+                                com.music.bitchord.data.settings.AppStyle.SOLID -> R.string.app_style_solid
+                            },
+                        ),
+                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 56.dp, end = 20.dp, bottom = 10.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        appStyleChoices.forEach { choice ->
+                            val selected = appStyle == choice
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(
+                                        if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
+                                        else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
+                                    )
+                                    .clickable { AppSettings.setAppStyle(choice) }
+                                    .padding(vertical = 8.dp),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Text(
+                                    text = stringResource(
+                                        when (choice) {
+                                            com.music.bitchord.data.settings.AppStyle.GLASS -> R.string.app_style_glass
+                                            com.music.bitchord.data.settings.AppStyle.FROST -> R.string.app_style_frost
+                                            com.music.bitchord.data.settings.AppStyle.SOLID -> R.string.app_style_solid
+                                        },
+                                    ),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = if (selected) MaterialTheme.colorScheme.primary
+                                    else MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            if (appStyle == com.music.bitchord.data.settings.AppStyle.GLASS) {
+                val adjustGlassTitle = stringResource(R.string.adjust_glass_effect)
+                row(adjustGlassTitle, "glass", "liquid", "tint", "transparency", "blur", "saturation", divided = false) {
+                    SettingsRow(
+                        icon = SfIcons.Sliders,
+                        title = adjustGlassTitle,
+                        onClick = { showGlassOptionsDialog = true },
+                    )
+                }
+            }
             val liquidGlassTitle = stringResource(R.string.liquid_glass)
             row(liquidGlassTitle, "glass", "blur") {
                 SettingsRow(
@@ -1472,6 +1553,20 @@ fun SettingsScreen(
                         )
                     },
                     onClick = { AppSettings.setShowTotalDuration(!showTotalDuration) },
+                )
+            }
+            row("Now Playing Layout", "layout", "skin", "vinyl", "poster", "tape", "speaker") {
+                SettingsRow(
+                    icon = SfIcons.AutoAwesome,
+                    title = "Now Playing Layout",
+                    subtitle = when (nowPlayingLayout) {
+                        com.music.bitchord.data.settings.NowPlayingLayout.DEFAULT -> "Default"
+                        com.music.bitchord.data.settings.NowPlayingLayout.VINYL -> "Vinyl"
+                        com.music.bitchord.data.settings.NowPlayingLayout.POSTER -> "Poster"
+                        com.music.bitchord.data.settings.NowPlayingLayout.TAPE_DECK -> "Tape Deck"
+                        com.music.bitchord.data.settings.NowPlayingLayout.SPEAKER -> "Speaker"
+                    },
+                    onClick = { showNowPlayingLayoutDialog = true },
                 )
             }
             val playerThemeTitle = stringResource(R.string.player_theme)
@@ -2498,6 +2593,21 @@ fun SettingsScreen(
         )
     }
 
+    if (showSpeedPitchDialog) {
+        com.music.bitchord.ui.components.SpeedPitchDialog(
+            onDismiss = { showSpeedPitchDialog = false },
+        )
+    }
+    if (showGlassOptionsDialog) {
+        com.music.bitchord.ui.components.GlassOptionsDialog(
+            onDismiss = { showGlassOptionsDialog = false },
+        )
+    }
+    if (showNowPlayingLayoutDialog) {
+        com.music.bitchord.ui.components.NowPlayingLayoutDialog(
+            onDismiss = { showNowPlayingLayoutDialog = false },
+        )
+    }
     if (showPerformanceWarning) {
         AlertDialog(
             onDismissRequest = { showPerformanceWarning = false },

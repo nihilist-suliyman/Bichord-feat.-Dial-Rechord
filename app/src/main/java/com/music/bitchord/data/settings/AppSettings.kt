@@ -22,8 +22,10 @@ import com.music.bitchord.data.proxy.ProxyRouter
 import com.music.bitchord.data.lyrics.LyricsSource
 import com.music.bitchord.data.sources.SourceKind
 import com.music.bitchord.playback.AutoMixVisualFeed
+import com.music.bitchord.playback.ConcertTuning
 import com.music.bitchord.playback.EqLayout
 import com.music.bitchord.playback.EqualizerPreset
+import com.music.bitchord.playback.PlaybackTuning
 import com.music.bitchord.ui.player.AutoMixArtworkPreferences
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -498,6 +500,8 @@ object AppSettings {
     val equalizerPreset = MutableStateFlow(EqualizerPreset.FLAT)
 
     val playbackSpeed = MutableStateFlow(1.0f)
+    val playbackPitchSemitones = MutableStateFlow(0.0f)
+    val concertTuning = MutableStateFlow(ConcertTuning.STANDARD_440)
 
     /** Karaoke is on. For this session only: it starts off at every launch. */
     val karaokeEnabled = MutableStateFlow(false)
@@ -1298,7 +1302,11 @@ object AppSettings {
         equalizerBalance.value = prefs.getFloat(KEY_EQ_BALANCE, 0f).coerceIn(-1f, 1f)
         equalizerBands.value = readEqualizerBands()
         equalizerPreset.value = EqualizerPreset.matching(equalizerBands.value)
-        playbackSpeed.value = prefs.getFloat(KEY_SPEED, 1.0f)
+        playbackSpeed.value = PlaybackTuning.clampSpeed(prefs.getFloat(KEY_SPEED, 1.0f))
+        playbackPitchSemitones.value = PlaybackTuning.clampSemitones(prefs.getFloat(KEY_PITCH_SEMITONES, 0.0f))
+        concertTuning.value = runCatching {
+            ConcertTuning.valueOf(prefs.getString(KEY_CONCERT_TUNING, null) ?: ConcertTuning.STANDARD_440.name)
+        }.getOrDefault(ConcertTuning.STANDARD_440)
         karaokeMix.value = com.music.bitchord.ui.player.KaraokeMix(
             vocals = prefs.getFloat(KEY_KARAOKE_LEVEL, 0.2f).coerceIn(0f, 1f),
             drums = prefs.getFloat(KEY_KARAOKE_DRUMS, 1f).coerceIn(0f, 1f),
@@ -1361,6 +1369,8 @@ object AppSettings {
         reduceDynamicBlur.value = prefs.getBoolean(KEY_REDUCE_BLUR, false)
         disableBlendEffects.value = prefs.getBoolean(KEY_DISABLE_BLEND_EFFECTS, false)
         liquidGlass.value = prefs.getBoolean(KEY_LIQUID_GLASS, false)
+        GlassSettings.init(prefs)
+        NowPlayingLayoutSettings.init(prefs)
         glassPerformance.value = prefs.getBoolean(KEY_GLASS_PERFORMANCE, false)
         progressiveBlur.value = prefs.getBoolean(KEY_PROGRESSIVE_BLUR, false)
         lyricsBlur.value = prefs.getBoolean(KEY_LYRICS_BLUR, true)
@@ -1799,9 +1809,35 @@ object AppSettings {
     }
 
     fun setPlaybackSpeed(value: Float) {
-        playbackSpeed.value = value
-        prefs.edit().putFloat(KEY_SPEED, value).apply()
+        val clamped = PlaybackTuning.clampSpeed(value)
+        playbackSpeed.value = clamped
+        prefs.edit().putFloat(KEY_SPEED, clamped).apply()
     }
+
+    fun setPlaybackPitchSemitones(value: Float) {
+        val clamped = PlaybackTuning.clampSemitones(value)
+        playbackPitchSemitones.value = clamped
+        prefs.edit().putFloat(KEY_PITCH_SEMITONES, clamped).apply()
+    }
+
+    fun setConcertTuning(value: ConcertTuning) {
+        concertTuning.value = value
+        prefs.edit().putString(KEY_CONCERT_TUNING, value.name).apply()
+    }
+
+    fun resetPlaybackTuning() {
+        playbackSpeed.value = PlaybackTuning.SPEED_DEFAULT
+        playbackPitchSemitones.value = PlaybackTuning.PITCH_SEMITONES_DEFAULT
+        concertTuning.value = ConcertTuning.STANDARD_440
+        prefs.edit()
+            .putFloat(KEY_SPEED, PlaybackTuning.SPEED_DEFAULT)
+            .putFloat(KEY_PITCH_SEMITONES, PlaybackTuning.PITCH_SEMITONES_DEFAULT)
+            .putString(KEY_CONCERT_TUNING, ConcertTuning.STANDARD_440.name)
+            .apply()
+    }
+
+    fun effectivePlaybackPitch(): Float =
+        PlaybackTuning.effectivePitch(playbackPitchSemitones.value, concertTuning.value)
 
     fun setShowNerdStats(value: Boolean) {
         showNerdStats.value = value
@@ -2009,6 +2045,24 @@ object AppSettings {
     fun setLiquidGlass(value: Boolean) {
         liquidGlass.value = value
         prefs.edit().putBoolean(KEY_LIQUID_GLASS, value).apply()
+    }
+
+    /** Applies Dial's App Style (Glass / Frost / Solid) onto BitChord's existing switches. */
+    fun setAppStyle(style: AppStyle) {
+        when (style) {
+            AppStyle.GLASS -> {
+                setReduceDynamicBlur(false)
+                setLiquidGlass(true)
+            }
+            AppStyle.FROST -> {
+                setReduceDynamicBlur(false)
+                setLiquidGlass(false)
+            }
+            AppStyle.SOLID -> {
+                setLiquidGlass(false)
+                setReduceDynamicBlur(true)
+            }
+        }
     }
 
     fun setGlassPerformance(value: Boolean) {
@@ -2874,6 +2928,8 @@ object AppSettings {
     private const val KEY_EQ_BALANCE = "equalizer_balance"
     private const val KEY_EQ_BANDS = "equalizer_bands"
     private const val KEY_SPEED = "playback_speed"
+    private const val KEY_PITCH_SEMITONES = "playback_pitch_semitones"
+    private const val KEY_CONCERT_TUNING = "concert_tuning"
     private const val KEY_KARAOKE_LEVEL = "karaoke_vocal_level"
     private const val KEY_KARAOKE_DRUMS = "karaoke_drums_level"
     private const val KEY_KARAOKE_BASS = "karaoke_bass_level"

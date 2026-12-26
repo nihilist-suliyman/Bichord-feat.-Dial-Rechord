@@ -749,6 +749,8 @@ private fun BitChordApp(
     var discordDialog by remember { mutableStateOf<DiscordDialog?>(null) }
     var songActions by remember { mutableStateOf<Song?>(null) }
     var showLyricsOffset by remember { mutableStateOf(false) }
+    var showSpeedPitch by remember { mutableStateOf(false) }
+    var showLayoutPicker by remember { mutableStateOf(false) }
     /**
      * Whether the track menu that is up was opened from the player.
      *
@@ -2756,12 +2758,15 @@ private fun BitChordApp(
                         it.memberId == playback.startedBy
                     }?.displayName?.takeIf(String::isNotBlank)
             }
+        val nowPlayingLayout by com.music.bitchord.data.settings.NowPlayingLayoutSettings.layout.collectAsStateWithLifecycle()
         NowPlayingScreen(
             song = displayedSong,
             playedBy = playedBy,
             accountName = account?.name,
             windowWidth = windowWidth,
             windowHeight = windowHeight,
+            layout = nowPlayingLayout,
+            onOpenLayoutPicker = { showLayoutPicker = true },
             // A canvas under the ⋯ menu holds still. Asked, not passed — see
             // the parameter.
             menuOpen = { songActions != null && menuFromPlayer && songMenuOrigin == null },
@@ -5049,6 +5054,14 @@ private fun BitChordApp(
                 } else {
                     null
                 },
+                onSpeedPitch = if (fromPlayer && !fromQueue) {
+                    {
+                        songActions = null
+                        showSpeedPitch = true
+                    }
+                } else {
+                    null
+                },
                 onLyricsOffset = if (fromPlayer && !fromQueue) {
                     {
                         songActions = null
@@ -5232,6 +5245,20 @@ private fun BitChordApp(
                         backdrop = if (playerLiveCanvas) livePlayerBackdrop else playerBackdrop,
                     ) { song ->
                         songMenuBody(song)
+                    }
+                    if (showSpeedPitch) {
+                        com.music.bitchord.ui.components.SpeedPitchDialog(
+                            onDismiss = { showSpeedPitch = false },
+                            backdrop = if (playerLiveCanvas) livePlayerBackdrop else playerBackdrop,
+                            hazeState = playerMenuHaze,
+                            useOverlay = true,
+                        )
+                    }
+                    if (showLayoutPicker) {
+                        com.music.bitchord.ui.components.NowPlayingLayoutDialog(
+                            onDismiss = { showLayoutPicker = false },
+                            hazeState = playerMenuHaze,
+                        )
                     }
                     HeldContextMenu(
                         item = songActions?.takeIf { menuFromPlayer },

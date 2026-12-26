@@ -172,6 +172,7 @@ import com.music.bitchord.data.canvas.CanvasSource
 import com.music.bitchord.data.lyrics.LyricLine
 import com.music.bitchord.data.lyrics.LyricsSource
 import com.music.bitchord.data.settings.LastPlayerScreen
+import com.music.bitchord.data.settings.NowPlayingLayout
 import com.music.bitchord.data.settings.PlayerTheme
 import com.music.bitchord.data.model.LikeStatus
 import com.music.bitchord.data.model.PlaybackSourceType
@@ -1041,6 +1042,8 @@ fun NowPlayingScreen(
      * rather than a still of it.
      */
     onLiveCanvasChanged: (Boolean) -> Unit = {},
+    layout: NowPlayingLayout = NowPlayingLayout.DEFAULT,
+    onOpenLayoutPicker: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val density = LocalDensity.current
@@ -2982,6 +2985,70 @@ fun NowPlayingScreen(
                             queueVisit = queueVisit,
                         )
                     },
+                )
+            }
+        } else if (layout != NowPlayingLayout.DEFAULT) {
+            val altAnalysis = com.music.bitchord.ui.theme.rememberArtworkPlayerAnalysis(remoteArt, ART_PX)
+            val altAccent = altAnalysis.accent ?: MaterialTheme.colorScheme.primary
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .onSizeChanged { playerBounds = it }
+                    .then(dockHost)
+                    .background(Color.Black),
+            ) {
+                AlternateNowPlaying(
+                    layout = layout,
+                    song = song,
+                    previousSong = queue.getOrNull(queueIndex - 1).takeIf { queueIndex > 0 && hasPrevious },
+                    nextSong = queue.getOrNull(queueIndex + 1).takeIf { queueIndex >= 0 && hasNext },
+                    durationMs = durationMs,
+                    artwork = art.request.takeIf { remoteArt != null },
+                    artworkUrl = remoteArt,
+                    artPx = ART_PX,
+                    isPlaying = isPlaying,
+                    isLoading = isLoading || audioVersionSwitching,
+                    liked = likeStatus == LikeStatus.LIKE,
+                    canLike = signedIn || song.localPath != null,
+                    previousEnabled = !controlsLocked && (hasPrevious || pastRestartPoint),
+                    nextEnabled = !controlsLocked && hasNext,
+                    canSeek = durationMs > 0L && !controlsLocked,
+                    shown = shown,
+                    onScrub = onScrub,
+                    onScrubFinished = onScrubFinished,
+                    onScrubCanceled = scrub::cancel,
+                    onFavorite = onToggleLike,
+                    onPrevious = onPrevious,
+                    onSwipePrevious = onPrevious,
+                    onPlayPause = onPlayPause,
+                    onNext = onNext,
+                    onMenu = onOpenMenu,
+                    onOpenPicker = onOpenLayoutPicker,
+                    reduceAnimation = reduceAnimation,
+                    artworkBackdrop = altAccent,
+                    recordPalette = altAccent,
+                    statusScrimAlpha = artworkStatusScrimAlpha,
+                    pane = when {
+                        lyricsOpen -> PlayerPane.Lyrics
+                        queueOpen -> PlayerPane.Queue
+                        else -> PlayerPane.Main
+                    },
+                    lyricsPane = { _ -> },
+                    queuePane = { _ -> },
+                    lyrics = {},
+                    volume = null,
+                    quality = {},
+                    actions = {},
+                    controlsLocked = controlsLocked,
+                    onBlockedControl = onBlockedControl,
+                    onDismissPane = {
+                        queueOpen = false
+                        lyricsOpen = false
+                    },
+                    onOpenAlbum = onOpenAlbum,
+                    onOpenArtist = onOpenArtist,
+                    spinRecord = isPlaying,
+                    dock = dock,
                 )
             }
         } else {

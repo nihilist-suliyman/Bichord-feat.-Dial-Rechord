@@ -1655,4 +1655,53 @@
     <string name="connect_footer">Works on the same Wi-Fi or Ethernet network, on this phone\'s hotspot, and over USB tethering. A paired PC reconnects by itself, even after a restart or an IP address change.</string>
     <string name="connect_download_pc">Download BitChord for PC</string>
     <string name="connect_download_pc_subtitle">The desktop app, free on GitHub</string>
+
+    <!-- ReChord: Speed & Pitch -->
+    <string name="speed_pitch_title">Speed &amp; Pitch</string>
+    <string name="speed_pitch_subtitle">Playback tempo, semitone pitch, and concert tuning</string>
+    <string name="speed_pitch_bit_perfect_bypassed">Bypassed while Direct USB Bit-Perfect output is active.</string>
+    <string name="playback_speed">Speed</string>
+    <string name="playback_pitch">Pitch</string>
+    <string name="tuning_432hz_title">A=432 Hz tuning</string>
+    <string name="tuning_432hz_subtitle">Shift concert pitch down 31.8 cents (432/440 Hz)</string>
+    <string name="speed_pitch_reset">Reset</string>
+    <string name="concert_tuning_title">Concert tuning</string>
+    <string name="concert_tuning_440">440 Hz</string>
+    <string name="concert_tuning_432">A4 432 Hz</string>
+    <string name="concert_tuning_528">C5 528 Hz</string>
+    <string name="concert_tuning_440_subtitle">Standard concert pitch (A4 = 440 Hz)</string>
+    <string name="concert_tuning_528_subtitle">Shift C5 to 528 Hz (+15.6 cents, A4 ≈ 444 Hz)</string>
+
+    <!-- Dial: App Style & Glass Options -->
+    <string name="app_style">App Style</string>
+    <string name="app_style_glass">Glass</string>
+    <string name="app_style_frost">Frost</string>
+    <string name="app_style_solid">Solid</string>
+    <string name="adjust_glass_effect">Adjust Glass Effect</string>
+    <string name="glass_settings_title">Glass Settings</string>
+    <string name="glass_style">Style</string>
+    <string name="glass_style_classic">Classic</string>
+    <string name="glass_style_new">New</string>
+    <string name="glass_options_theme">Theme</string>
+    <string name="glass_options_theme_dark">Dark</string>
+    <string name="glass_options_theme_light">Light</string>
+    <string name="glass_options_theme_dark_note">Applies in dark theme</string>
+    <string name="glass_options_theme_light_note">Applies in light theme</string>
+    <string name="glass_transparency">Transparency</string>
+    <string name="glass_blur">Blur</string>
+    <string name="glass_saturation">Saturation</string>
+    <string name="glass_tint">Tint</string>
+    <string name="glass_tint_darkness">Tint Darkness</string>
+    <string name="glass_tint_default">Default</string>
+    <string name="glass_tint_none">No tint</string>
+    <string name="glass_tint_white">White</string>
+    <string name="glass_tint_black">Black</string>
+    <string name="glass_tint_accent">Accent</string>
+    <string name="glass_tint_song">Playing song</string>
+    <string name="glass_tint_blue">Blue</string>
+    <string name="glass_tint_purple">Purple</string>
+    <string name="glass_tint_pink">Pink</string>
+    <string name="glass_tint_orange">Orange</string>
+    <string name="glass_tint_green">Green</string>
+    <string name="glass_reset">Reset to defaults</string>
 </resources>

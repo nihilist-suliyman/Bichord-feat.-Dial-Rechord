@@ -7,6 +7,16 @@ import androidx.compose.ui.layout.ContentScale
 import com.music.bitchord.R
 
 import android.net.Uri
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -179,6 +189,8 @@ fun SongActionsMenu(
     onCopyLog: (() -> Unit)? = null,
     /** Opens the timing control offered only by the main player's menu. */
     onLyricsOffset: (() -> Unit)? = null,
+    /** Opens the Liquid Glass Speed & Pitch control offered by the main player's menu. */
+    onSpeedPitch: (() -> Unit)? = null,
     /**
      * Opens the Automix mix popup on the next transition. Null hides the row —
      * the player passes one only while Automix is on.
@@ -399,8 +411,21 @@ fun SongActionsMenu(
 
         // The player's own: about the track playing right now rather than
         // about the song as a thing in a library.
-        if (showSleepTimer || onLyricsOffset != null || onAutomixOverview != null || onCopyLog != null) {
+        if (showSleepTimer || onSpeedPitch != null || onLyricsOffset != null || onAutomixOverview != null || onCopyLog != null) {
             if (startsGroup()) IosMenuSeparator()
+            onSpeedPitch?.let { openSpeedPitch ->
+                val speed by AppSettings.playbackSpeed.collectAsStateWithLifecycle()
+                val pitch by AppSettings.playbackPitchSemitones.collectAsStateWithLifecycle()
+                val tuning by AppSettings.concertTuning.collectAsStateWithLifecycle()
+                val summary = com.music.bitchord.playback.PlaybackTuning.formatSummary(speed, pitch, tuning)
+                ActionRow(
+                    icon = SfIcons.Sliders,
+                    label = stringResource(R.string.speed_pitch_title),
+                    value = summary,
+                    accent = palette.accent,
+                    onClick = openSpeedPitch,
+                )
+            }
             if (showSleepTimer) {
                 ActionRow(
                     icon = SfIcons.SleepTimer,
@@ -437,14 +462,46 @@ fun SongActionsMenu(
         }
     }
 
+    val reduceMotion by AppSettings.reduceAnimation.collectAsStateWithLifecycle()
     CompositionLocalProvider(LocalActionRowStyle provides ActionRowStyle.Menu) {
         Column(modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-            // The player's menu has the sleep timer, and swaps its rows for
-            // the picker in place.
-            if (pickingSleepTimer) {
-                SleepTimerPicker(palette = palette, onBack = { pickingSleepTimer = false })
-            } else {
-                rows()
+            // Match IosMenuPopover's liquid expand spring when switching into
+            // sub-pickers (like Sleep Timer) so options morph smoothly in place.
+            AnimatedContent(
+                targetState = pickingSleepTimer,
+                transitionSpec = {
+                    val spec = if (reduceMotion) {
+                        tween<Float>(durationMillis = 110)
+                    } else {
+                        spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 600f)
+                    }
+                    val enter = if (reduceMotion) {
+                        fadeIn(spec)
+                    } else {
+                        fadeIn(tween(140)) + scaleIn(spec, initialScale = 0.88f)
+                    }
+                    val exit = if (reduceMotion) {
+                        fadeOut(spec)
+                    } else {
+                        fadeOut(tween(100)) + scaleOut(tween(120), targetScale = 0.92f)
+                    }
+                    (enter togetherWith exit).using(
+                        SizeTransform(
+                            clip = true,
+                            sizeAnimationSpec = { _, _ ->
+                                if (reduceMotion) tween(110)
+                                else spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = 600f)
+                            },
+                        ),
+                    )
+                },
+                label = "menu_submenu_liquid_expand",
+            ) { showingSleep ->
+                if (showingSleep) {
+                    SleepTimerPicker(palette = palette, onBack = { pickingSleepTimer = false })
+                } else {
+                    rows()
+                }
             }
         }
     }
