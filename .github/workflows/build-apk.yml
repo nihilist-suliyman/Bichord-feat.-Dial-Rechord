@@ -1,0 +1,55 @@
+name: Build APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feat/rechord-dial-ports
+    paths:
+      - '.github/workflows/build-apk.yml'
+      - 'app/**'
+      - 'shared/**'
+      - 'sharedUi/**'
+      - 'build.gradle*'
+      - 'settings.gradle*'
+      - 'gradle.properties'
+      - 'gradle/**'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build debug APK
+        run: |
+          set -o pipefail
+          ./gradlew :app:assembleDebug --stacktrace 2>&1 | tee build_output.txt
+
+      - name: Save error tail to branch
+        if: failure()
+        run: |
+          tail -n 150 build_output.txt > build-error.log || echo "no build output captured" > build-error.log
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add build-error.log
+          git commit -m "CI: capture build error log for diagnosis"
+          git push
+
+      - name: Upload debug APK
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bitchord-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
