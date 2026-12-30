@@ -32,7 +32,7 @@ internal val LocalPlayerAccent = compositionLocalOf { Color.White }
 
 /** Always settled in BitChord's standalone alternate skin host. */
 @Composable
-internal fun rememberPlayerOpenSettled(): Boolean = true
+internal fun rememberPlayerOpenSettled(dock: PlayerDock? = null): Boolean = true
 
 /** Tracks preloaded cover keys (no-op cache shim). */
 internal object PreloadedCoverKeys {
@@ -77,7 +77,7 @@ internal fun AlternateVideoStage(
 }
 
 internal fun landscapeFooterBottomPadding(maxHeight: Dp = 0.dp): Dp = 12.dp
-internal fun playerHandleTop(handlePanel: Dp = 0.dp): Dp = 10.dp
+internal fun playerHandleTop(handlePanel: Float = 0f): Dp = 10.dp
 
 internal fun posterPlatformTextStyle(): PlatformTextStyle? = null
 
@@ -105,7 +105,7 @@ object AlternateSkinState {
     val posterVisualizer = MutableStateFlow(false)
     val tapeDeckAppearance = MutableStateFlow(TapeDeckAppearance())
     val tapeDeckWholeReels = MutableStateFlow(false)
-    val tapeDeckReelsLevel = MutableStateFlow(0.5f)
+    val tapeDeckReelsLevel = MutableStateFlow(false)
     val speakerAppearance = MutableStateFlow(SpeakerAppearance())
 }
 
@@ -124,7 +124,7 @@ internal val PlayerSettingsSource.tapeDeckAppearance: StateFlow<TapeDeckAppearan
 internal val PlayerSettingsSource.tapeDeckWholeReels: StateFlow<Boolean>
     get() = AlternateSkinState.tapeDeckWholeReels
 
-internal val PlayerSettingsSource.tapeDeckReelsLevel: StateFlow<Float>
+internal val PlayerSettingsSource.tapeDeckReelsLevel: StateFlow<Boolean>
     get() = AlternateSkinState.tapeDeckReelsLevel
 
 internal val PlayerSettingsSource.speakerAppearance: StateFlow<SpeakerAppearance>
@@ -132,7 +132,7 @@ internal val PlayerSettingsSource.speakerAppearance: StateFlow<SpeakerAppearance
 
 // --- PlayerHost visualizer shims ---
 internal fun PlayerHost.setVisualizerActive(active: Boolean) = Unit
-internal fun PlayerHost.readVisualizerSpectrum(): FloatArray? = null
+internal fun PlayerHost.readVisualizerSpectrum(out: FloatArray): Boolean = false
 internal fun PlayerHost.readVisualizerBass(): Float = 0f
 
 // --- PlayerDock shims ---
