@@ -37,15 +37,30 @@ jobs:
           set -o pipefail
           ./gradlew :app:assembleDebug --stacktrace 2>&1 | tee build_output.txt
 
-      - name: Save error tail to branch
+      - name: Capture error log
         if: failure()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          tail -n 150 build_output.txt > build-error.log || echo "no build output captured" > build-error.log
+          tail -n 200 build_output.txt > build-error.log 2>/dev/null || echo "no build output captured" > build-error.log
+          echo "===== BUILD ERROR TAIL START ====="
+          cat build-error.log
+          echo "===== BUILD ERROR TAIL END ====="
+          B64=$(base64 -w0 build-error.log)
+          SHA=$(curl -s -H "Authorization: Bearer $GITHUB_TOKEN" "https://api.github.com/repos/$GITHUB_REPOSITORY/contents/build-error.log?ref=feat/rechord-dial-ports" | jq -r '.sha // empty')
+          curl -s -o /dev/null -w "contents-api-push HTTP %{http_code}\n" -X PUT -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/contents/build-error.log" -d "{\"message\":\"CI: build error log\",\"content\":\"$B64\",\"branch\":\"feat/rechord-dial-ports\",\"sha\":\"$SHA\"}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add build-error.log
-          git commit -m "CI: capture build error log for diagnosis"
-          git push
+          git add build-error.log || true
+          git commit -m "CI: capture build error log" || true
+          git push || echo "git push failed - log sent via contents API instead"
+
+      - name: Upload error log artifact
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-error-log
+          path: build-error.log
 
       - name: Upload debug APK
         if: success()
