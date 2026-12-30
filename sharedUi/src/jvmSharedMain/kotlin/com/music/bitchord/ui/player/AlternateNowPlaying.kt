@@ -752,7 +752,7 @@ private fun AlternateNowPlayingBody(args: AlternateNowPlayingArgs): Unit = with(
                 val snapKey = skinBinding?.ambientSnapKey
                 val skinAmbientMix = skinBinding?.ambientMix
                 val currentMesh = key(snapKey) {
-                    rememberArtworkMesh(artworkUrl, null, artPx, skinBinding?.ambientSeed)
+                    rememberArtworkMesh(artworkUrl, { null }, artPx, skinBinding?.ambientSeed)
                 }
                 var hadPosterMesh by remember { mutableStateOf(false) }
                 if (currentMesh != null) hadPosterMesh = true
@@ -768,8 +768,6 @@ private fun AlternateNowPlayingBody(args: AlternateNowPlayingArgs): Unit = with(
                         fallback = Color.Transparent,
                         mix = skinAmbientMix,
                         currentIsOutgoing = skinBinding?.coverEntry != null && skinBinding.coverEntry == skinAmbientMix?.outgoing,
-                        hasArtwork = isArtworkMeshLoading(artworkUrl),
-                        snapImmediate = swipe.isSwipeCommittedPending(song.swipeIdentity),
                     )
                 }
                 if (swipingNow) {
@@ -1167,7 +1165,7 @@ private fun AlternateNowPlayingBody(args: AlternateNowPlayingArgs): Unit = with(
                                                             ) {
                                                                 previous(); play(); next(); favorite(); menu(); rotatePill?.invoke()
                                                             }
-                                                            if (!preview) SleeveNerdStats(song, Modifier.fillMaxWidth(), reserveSpace = false, bestPart = bestPart)
+                                                            if (!preview) SleeveNerdStats(song, Modifier.fillMaxWidth(), bestPart = bestPart)
                                                             volume?.invoke()
                                                             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                                                                 PosterQualityOrMixingSlot(posterAutoMix.mixPulse, quality)
@@ -1542,8 +1540,6 @@ private fun AlternateNowPlayingBody(args: AlternateNowPlayingArgs): Unit = with(
                                     SlidingPlayerDeck(
                                         visible = deckVisible,
                                         reveal = reveal,
-                                        reduced = reduceAnimation,
-                                        blockBehindTouches = !(vinylMain && queuePreview == null),
                                         modifier = Modifier.clipToBounds(),
                                     ) {
                                         val inlinePaneControls = !compact && pane != PlayerPane.Main
@@ -1665,7 +1661,7 @@ private fun AlternateNowPlayingBody(args: AlternateNowPlayingArgs): Unit = with(
                                                     .padding(horizontal = 20.dp),
                                                 horizontalAlignment = Alignment.CenterHorizontally,
                                             ) {
-                                                if (!preview) SleeveNerdStats(song, Modifier.fillMaxWidth(), reserveSpace = true, bestPart = bestPart)
+                                                if (!preview) SleeveNerdStats(song, Modifier.fillMaxWidth(), bestPart = bestPart)
                                                 volume?.invoke()
                                                 PosterQualityOrMixingSlot(posterAutoMix.mixPulse, quality)
                                                 actions(false)

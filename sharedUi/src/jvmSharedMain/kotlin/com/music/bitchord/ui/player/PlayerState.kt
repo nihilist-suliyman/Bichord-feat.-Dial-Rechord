@@ -277,6 +277,10 @@ internal class PlayerScrub {
         seekTo(value)
         scrubbing = false
     }
+
+    fun cancel() {
+        scrubbing = false
+    }
 }
 
 @Composable

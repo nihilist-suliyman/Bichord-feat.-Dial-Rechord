@@ -816,7 +816,7 @@ private fun playerDeckSlideOut() = slideOutVertically(
  * swelling to fill the screen and shrinking back over one 420ms trip.
  */
 @Composable
-private fun SlidingPlayerDeck(
+internal fun SlidingPlayerDeck(
     visible: Boolean,
     reveal: Animatable<Float, AnimationVector1D>,
     modifier: Modifier = Modifier,
@@ -3016,7 +3016,7 @@ fun NowPlayingScreen(
                     shown = shown,
                     onScrub = onScrub,
                     onScrubFinished = onScrubFinished,
-                    onScrubCanceled = scrub::cancel,
+                    onScrubCanceled = { scrub.cancel() },
                     onFavorite = onToggleLike,
                     onPrevious = onPrevious,
                     onSwipePrevious = onPrevious,
