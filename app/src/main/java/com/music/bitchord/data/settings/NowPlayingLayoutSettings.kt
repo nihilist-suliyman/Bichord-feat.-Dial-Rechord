@@ -84,8 +84,9 @@ object NowPlayingLayoutSettings {
             putString(KEY_VINYL_COLOR_MODE, value.colorMode.name)
             putString(KEY_VINYL_FINISH, value.finish.name)
             putInt(KEY_VINYL_CUSTOM_COLOR, value.customColor)
-            if (value.secondaryColor != null) {
-                putInt(KEY_VINYL_SECONDARY_COLOR, value.secondaryColor)
+            val secondary = value.secondaryColor
+            if (secondary != null) {
+                putInt(KEY_VINYL_SECONDARY_COLOR, secondary)
             } else {
                 remove(KEY_VINYL_SECONDARY_COLOR)
             }
