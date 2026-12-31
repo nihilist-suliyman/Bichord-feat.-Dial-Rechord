@@ -1,200 +1,120 @@
-Execution failed for task ':sharedUi:compileDebugKotlinAndroid'.
-> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
-   > Compilation error. See log for more details
-
-* Try:
-> Run with --info or --debug option to get more log output.
-> Run with --scan to get full insights.
-> Get more help at https://help.gradle.org.
-
-* Exception is:
-org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':sharedUi:compileDebugKotlinAndroid'.
-	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.lambda$executeIfValid$1(ExecuteActionsTaskExecuter.java:130)
-	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:293)
-	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:128)
-	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.execute(ExecuteActionsTaskExecuter.java:116)
-	at org.gradle.api.internal.tasks.execution.FinalizePropertiesTaskExecuter.execute(FinalizePropertiesTaskExecuter.java:46)
-	at org.gradle.api.internal.tasks.execution.ResolveTaskExecutionModeExecuter.execute(ResolveTaskExecutionModeExecuter.java:51)
-	at org.gradle.api.internal.tasks.execution.SkipTaskWithNoActionsExecuter.execute(SkipTaskWithNoActionsExecuter.java:57)
-	at org.gradle.api.internal.tasks.execution.SkipOnlyIfTaskExecuter.execute(SkipOnlyIfTaskExecuter.java:74)
-	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
-	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.executeTask(EventFiringTaskExecuter.java:77)
-	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:55)
-	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:52)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
-	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter.execute(EventFiringTaskExecuter.java:52)
-	at org.gradle.execution.plan.LocalTaskNodeExecutor.execute(LocalTaskNodeExecutor.java:42)
-	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:331)
-	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:318)
-	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.lambda$execute$0(DefaultTaskExecutionGraph.java:314)
-	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
-	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:314)
-	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:303)
-	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
-	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
-	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
-	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:48)
-Caused by: org.gradle.workers.internal.DefaultWorkerExecutor$WorkExecutionException: A failure occurred while executing org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork
-	at org.gradle.workers.internal.DefaultWorkerExecutor$WorkItemExecution.waitForCompletion(DefaultWorkerExecutor.java:287)
-	at org.gradle.internal.work.DefaultAsyncWorkTracker.lambda$waitForItemsAndGatherFailures$2(DefaultAsyncWorkTracker.java:130)
-	at org.gradle.internal.Factories$1.create(Factories.java:31)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.withoutLocks(DefaultWorkerLeaseService.java:335)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.withoutLocks(DefaultWorkerLeaseService.java:318)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.withoutLock(DefaultWorkerLeaseService.java:323)
-	at org.gradle.internal.work.DefaultAsyncWorkTracker.waitForItemsAndGatherFailures(DefaultAsyncWorkTracker.java:126)
-	at org.gradle.internal.work.DefaultAsyncWorkTracker.waitForItemsAndGatherFailures(DefaultAsyncWorkTracker.java:92)
-	at org.gradle.internal.work.DefaultAsyncWorkTracker.waitForAll(DefaultAsyncWorkTracker.java:78)
-	at org.gradle.internal.work.DefaultAsyncWorkTracker.waitForCompletion(DefaultAsyncWorkTracker.java:66)
-	at org.gradle.api.internal.tasks.execution.TaskExecution$3.run(TaskExecution.java:252)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:29)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:26)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.run(DefaultBuildOperationRunner.java:47)
-	at org.gradle.api.internal.tasks.execution.TaskExecution.executeAction(TaskExecution.java:229)
-	at org.gradle.api.internal.tasks.execution.TaskExecution.executeActions(TaskExecution.java:212)
-	at org.gradle.api.internal.tasks.execution.TaskExecution.executeWithPreviousOutputFiles(TaskExecution.java:195)
-	at org.gradle.api.internal.tasks.execution.TaskExecution.execute(TaskExecution.java:162)
-	at org.gradle.internal.execution.steps.ExecuteStep.executeInternal(ExecuteStep.java:105)
-	at org.gradle.internal.execution.steps.ExecuteStep.access$000(ExecuteStep.java:44)
-	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:59)
-	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:56)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
-	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:56)
-	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:44)
-	at org.gradle.internal.execution.steps.CancelExecutionStep.execute(CancelExecutionStep.java:42)
-	at org.gradle.internal.execution.steps.TimeoutStep.executeWithoutTimeout(TimeoutStep.java:75)
-	at org.gradle.internal.execution.steps.TimeoutStep.execute(TimeoutStep.java:55)
-	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:50)
-	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:28)
-	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.execute(RemovePreviousOutputsStep.java:67)
-	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.execute(RemovePreviousOutputsStep.java:37)
-	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:61)
-	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:26)
-	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:69)
-	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:46)
-	at org.gradle.internal.execution.steps.ResolveInputChangesStep.execute(ResolveInputChangesStep.java:40)
-	at org.gradle.internal.execution.steps.ResolveInputChangesStep.execute(ResolveInputChangesStep.java:29)
-	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithoutCache(BuildCacheStep.java:189)
-	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$execute$1(BuildCacheStep.java:75)
-	at org.gradle.internal.Either$Right.fold(Either.java:175)
-	at org.gradle.internal.execution.caching.CachingState.fold(CachingState.java:62)
-	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:73)
-	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:48)
-	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:46)
-	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:35)
-	at org.gradle.internal.execution.steps.SkipUpToDateStep.executeBecause(SkipUpToDateStep.java:75)
-	at org.gradle.internal.execution.steps.SkipUpToDateStep.lambda$execute$2(SkipUpToDateStep.java:53)
-	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:53)
-	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:35)
-	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:37)
-	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:27)
-	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:49)
-	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:27)
-	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:71)
-	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:39)
-	at org.gradle.internal.execution.steps.ResolveChangesStep.execute(ResolveChangesStep.java:65)
-	at org.gradle.internal.execution.steps.ResolveChangesStep.execute(ResolveChangesStep.java:36)
-	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:107)
-	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:56)
-	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:64)
-	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:43)
-	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.executeWithNonEmptySources(AbstractSkipEmptyWorkStep.java:125)
-	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:61)
-	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:36)
-	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsStartedStep.execute(MarkSnapshottingInputsStartedStep.java:38)
-	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:36)
-	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:23)
-	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.execute(HandleStaleOutputsStep.java:75)
-	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.execute(HandleStaleOutputsStep.java:41)
-	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.lambda$execute$0(AssignMutableWorkspaceStep.java:35)
-	at org.gradle.api.internal.tasks.execution.TaskExecution$4.withWorkspace(TaskExecution.java:289)
-	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:31)
-	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:22)
-	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:40)
-	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:23)
-	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.lambda$execute$2(ExecuteWorkBuildOperationFiringStep.java:67)
-	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:67)
-	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:39)
-	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:46)
-	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:34)
-	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:48)
-	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:35)
-	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:61)
-	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:127)
-	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.execute(ExecuteActionsTaskExecuter.java:116)
-	at org.gradle.api.internal.tasks.execution.FinalizePropertiesTaskExecuter.execute(FinalizePropertiesTaskExecuter.java:46)
-	at org.gradle.api.internal.tasks.execution.ResolveTaskExecutionModeExecuter.execute(ResolveTaskExecutionModeExecuter.java:51)
-	at org.gradle.api.internal.tasks.execution.SkipTaskWithNoActionsExecuter.execute(SkipTaskWithNoActionsExecuter.java:57)
-	at org.gradle.api.internal.tasks.execution.SkipOnlyIfTaskExecuter.execute(SkipOnlyIfTaskExecuter.java:74)
-	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
-	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.executeTask(EventFiringTaskExecuter.java:77)
-	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:55)
-	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:52)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
-	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter.execute(EventFiringTaskExecuter.java:52)
-	at org.gradle.execution.plan.LocalTaskNodeExecutor.execute(LocalTaskNodeExecutor.java:42)
-	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:331)
-	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:318)
-	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.lambda$execute$0(DefaultTaskExecutionGraph.java:314)
-	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
-	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:314)
-	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:303)
-	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
-	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
-	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
-	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:48)
-Caused by: org.jetbrains.kotlin.gradle.tasks.CompilationErrorException: Compilation error. See log for more details
-	at org.jetbrains.kotlin.gradle.tasks.TasksUtilsKt.throwExceptionIfCompilationFailed(tasksUtils.kt:21)
-	at org.jetbrains.kotlin.compilerRunner.btapi.BuildToolsApiCompilationWork.execute(BuildToolsApiCompilationWork.kt:214)
-	at org.gradle.workers.internal.DefaultWorkerServer.execute(DefaultWorkerServer.java:63)
-	at org.gradle.workers.internal.NoIsolationWorkerFactory$1$1.create(NoIsolationWorkerFactory.java:66)
-	at org.gradle.workers.internal.NoIsolationWorkerFactory$1$1.create(NoIsolationWorkerFactory.java:62)
-	at org.gradle.internal.classloader.ClassLoaderUtils.executeInClassloader(ClassLoaderUtils.java:100)
-	at org.gradle.workers.internal.NoIsolationWorkerFactory$1.lambda$execute$0(NoIsolationWorkerFactory.java:62)
-	at org.gradle.workers.internal.AbstractWorker$1.call(AbstractWorker.java:44)
-	at org.gradle.workers.internal.AbstractWorker$1.call(AbstractWorker.java:41)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
-	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
-	at org.gradle.workers.internal.AbstractWorker.executeWrappedInBuildOperation(AbstractWorker.java:41)
-	at org.gradle.workers.internal.NoIsolationWorkerFactory$1.execute(NoIsolationWorkerFactory.java:59)
-	at org.gradle.workers.internal.DefaultWorkerExecutor.lambda$submitWork$0(DefaultWorkerExecutor.java:174)
-	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.runExecution(DefaultConditionalExecutionQueue.java:194)
-	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.access$700(DefaultConditionalExecutionQueue.java:127)
-	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner$1.run(DefaultConditionalExecutionQueue.java:169)
-	at org.gradle.internal.Factories$1.create(Factories.java:31)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:263)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:127)
-	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:132)
-	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.runBatch(DefaultConditionalExecutionQueue.java:164)
-	at org.gradle.internal.work.DefaultConditionalExecutionQueue$ExecutionRunner.run(DefaultConditionalExecutionQueue.java:133)
-	... 2 more
-
-
-BUILD FAILED in 6m 44s
-102 actionable tasks: 102 executed
+w: ⚠️ Deprecated Gradle Version
+w: Class 'androidx.media3.common.util.UnstableApi' is not an opt-in requirement marker.
+w: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/wearos/src/main/java/com/music/bitchord/wear/data/NowPlayingListener.kt:38:31 Elvis operator (?:) always returns the left operand of non-nullable type 'String'.
+w: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/wearos/src/main/java/com/music/bitchord/wear/ui/WearHaptics.kt:58:33 'static field HAPTIC_FEEDBACK_ENABLED: String' is deprecated. Deprecated in Java.
+w: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/shared/src/jvmSharedMain/kotlin/com/music/bitchord/data/AppleArtistPhotos.kt:120:58 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/shared/src/jvmSharedMain/kotlin/com/music/bitchord/data/AppleArtistPhotos.kt:145:39 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/shared/src/jvmSharedMain/kotlin/com/music/bitchord/data/AppleCatalogue.kt:63:48 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/shared/src/jvmSharedMain/kotlin/com/music/bitchord/data/Http.kt:110:13 Condition is always 'false'.
+w: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/shared/src/jvmSharedMain/kotlin/com/music/bitchord/data/TopPicks.kt:687:67 Unnecessary non-null assertion (!!) on a non-null receiver of type 'String'.
+w: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/shared/src/jvmSharedMain/kotlin/com/music/bitchord/data/innertube/StreamResolver.kt:192:30 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/shared/src/jvmSharedMain/kotlin/com/music/bitchord/data/innertube/StreamResolver.kt:1073:34 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/shared/src/jvmSharedMain/kotlin/com/music/bitchord/data/lyrics/Genius.kt:335:53 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/shared/src/jvmSharedMain/kotlin/com/music/bitchord/data/lyrics/LrcLib.kt:80:33 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/shared/src/jvmSharedMain/kotlin/com/music/bitchord/data/lyrics/LyricsHttp.kt:39:49 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/shared/src/jvmSharedMain/kotlin/com/music/bitchord/data/lyrics/LyricsTranslation.kt:501:48 The corresponding parameter in the supertype 'Callback' is named 'e'. This may cause problems when calling this function with named arguments.
+w: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/shared/src/jvmSharedMain/kotlin/com/music/bitchord/data/lyrics/LyricsTranslation.kt:507:60 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/shared/src/jvmSharedMain/kotlin/com/music/bitchord/data/lyrics/YouTubeLyrics.kt:50:23 Unnecessary safe call on a non-null receiver of type 'JsonObject'.
+w: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/shared/src/jvmSharedMain/kotlin/com/music/bitchord/data/presence/Presence.kt:110:41 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/shared/src/jvmSharedMain/kotlin/com/music/bitchord/data/spotify/SpotifyImporter.kt:89:41 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/shared/src/jvmSharedMain/kotlin/com/music/bitchord/data/spotify/SpotifyImporter.kt:211:30 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/shared/src/jvmSharedMain/kotlin/com/music/bitchord/data/spotify/SpotifyLibrary.kt:207:40 Unnecessary safe call on a non-null receiver of type 'ResponseBody'.
+w: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/shared/src/jvmSharedMain/kotlin/com/my/kizzy/rpc/KizzyRPC.kt:190:24 Redundant creation of Json format. Creating instances for each use can be slow.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateNowPlaying.kt:539:25 Unresolved reference 'PreloadedCoverKeys'.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateNowPlaying.kt:540:59 Too many arguments for 'fun playerCoverRequest(context: Context, artworkUrl: String?): ImageRequest.Builder'.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateNowPlaying.kt:541:45 None of the following candidates is applicable:
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateNowPlaying.kt:755:53 Null cannot be a value of a non-null type '() -> ImageBitmap?'.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateNowPlaying.kt:759:17 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateNowPlaying.kt:760:21 None of the following candidates is applicable:
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateNowPlaying.kt:771:25 No parameter with name 'hasArtwork' found.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateNowPlaying.kt:771:38 Unresolved reference 'isArtworkMeshLoading'.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateNowPlaying.kt:772:25 No parameter with name 'snapImmediate' found.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateNowPlaying.kt:950:41 Unresolved reference 'AlternateVideoStage'.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateNowPlaying.kt:1114:54 Unresolved reference 'landscapeFooterBottomPadding'.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateNowPlaying.kt:1170:122 No parameter with name 'reserveSpace' found.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateNowPlaying.kt:1385:57 Unresolved reference 'AlternateVideoStage'.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateNowPlaying.kt:1434:73 Unresolved reference 'AlternateVideoStage'.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateNowPlaying.kt:1545:41 No parameter with name 'reduced' found.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateNowPlaying.kt:1546:41 No parameter with name 'blockBehindTouches' found.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateNowPlaying.kt:1668:110 No parameter with name 'reserveSpace' found.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateNowPlaying.kt:1718:44 Unresolved reference 'playerHandleTop'.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateNowPlaying.kt:1760:30 Unresolved reference 'artworkInFlight' on receiver of type 'PlayerDock'.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateNowPlaying.kt:1761:31 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateNowPlaying.kt:1761:31 Cannot infer type for type parameter 'R'. Specify it explicitly.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateNowPlaying.kt:1761:35 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateNowPlaying.kt:1761:40 Cannot infer type for type parameter 'A'. Specify it explicitly.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateNowPlaying.kt:1762:28 Null cannot be a value of a non-null type 'uninferred K (of fun <K> WHEN_CALL)'.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateNowPlaying.kt:1767:44 Destructuring of type 'Any' requires operator function 'component1()'.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateNowPlaying.kt:1767:44 Destructuring of type 'Any' requires operator function 'component2()'.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateNowPlaying.kt:1769:39 Unresolved reference 'topLeft'.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateNowPlaying.kt:1771:34 Function invocation 'width(...)' expected.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateNowPlaying.kt:1771:76 Function invocation 'height(...)' expected.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateNowPlaying.kt:1774:43 Unresolved reference 'x'.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateNowPlaying.kt:1774:62 Unresolved reference 'y'.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateNowPlaying.kt:1813:40 Unresolved reference 'miniPainterFor' on receiver of type 'PlayerDock'.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateNowPlaying.kt:1876:29 Unresolved reference 'rememberAutoMixTransitionActive'.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateNowPlaying.kt:1877:9 Unresolved reference 'AutoMixMetadataCrossfade'.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateNowPlaying.kt:2042:69 Too many arguments for 'fun playerCoverRequest(context: Context, artworkUrl: String?): ImageRequest.Builder'.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateNowPlaying.kt:2056:48 Unresolved reference 'reportFullImage' on receiver of type 'PlayerDock'.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateNowPlaying.kt:2061:25 Unresolved reference 'PreloadedCoverKeys'.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateNowPlaying.kt:2259:45 Cannot access 'fun formatTime(ms: Long): String': it is private in file.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateNowPlaying.kt:2259:77 Cannot access 'fun formatTime(ms: Long): String': it is private in file.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateNowPlaying.kt:2368:52 Cannot access 'fun formatTime(ms: Long): String': it is private in file.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateNowPlaying.kt:2372:46 Cannot access 'fun formatTime(ms: Long): String': it is private in file.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateNowPlaying.kt:2548:45 Cannot access 'fun formatTime(ms: Long): String': it is private in file.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateNowPlaying.kt:2548:77 Cannot access 'fun formatTime(ms: Long): String': it is private in file.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateNowPlaying.kt:2667:60 Cannot access 'fun formatTime(ms: Long): String': it is private in file.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateNowPlaying.kt:2671:54 Cannot access 'fun formatTime(ms: Long): String': it is private in file.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateNowPlaying.kt:2902:13 Cannot access 'fun MixingLabel(pulse: MixPulse, modifier: Modifier = ...): Unit': it is private in file.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateTrackSwipe.kt:403:61 Too many arguments for 'fun playerCoverRequest(context: Context, artworkUrl: String?): ImageRequest.Builder'.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateTrackSwipe.kt:406:61 Too many arguments for 'fun playerCoverRequest(context: Context, artworkUrl: String?): ImageRequest.Builder'.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateTrackSwipe.kt:410:44 Unresolved reference 'predecodePlayerCover'.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/AlternateTrackSwipe.kt:411:44 Unresolved reference 'predecodePlayerCover'.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/NowPlayingScreen.kt:2546:55 Argument type mismatch: actual type is 'Float', but 'State<Float>?' was expected.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/NowPlayingScreen.kt:2621:37 No value passed for parameter 'durationMs'.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerDock.kt:145:2 Unresolved reference 'Composable'.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerDock.kt:146:14 Functions which invoke @Composable functions must be marked with the @Composable annotation
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerDock.kt:148:20 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerDock.kt:152:9 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerLyrics.kt:3444:14 Functions which invoke @Composable functions must be marked with the @Composable annotation
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerLyrics.kt:3451:21 Unresolved reference 'LyricsSubTrack'.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerLyrics.kt:3451:39 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerLyrics.kt:3456:17 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerLyrics.kt:3457:19 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerLyrics.kt:3460:17 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerLyrics.kt:3464:56 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerLyrics.kt:3465:56 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerLyrics.kt:3467:17 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerLyrics.kt:3468:5 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerLyrics.kt:3478:23 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerLyrics.kt:3479:36 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerLyrics.kt:3480:15 Unresolved reference 'lerp'.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerLyrics.kt:3480:38 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerLyrics.kt:3481:22 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerLyrics.kt:3483:5 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerLyrics.kt:3484:18 Unresolved reference 'fillMaxSize'.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerLyrics.kt:3485:49 Unresolved reference 'it'.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerLyrics.kt:3486:14 Cannot infer type for type parameter 'T'. Specify it explicitly.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerLyrics.kt:3488:55 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerLyrics.kt:3498:24 Unresolved reference 'posterMaxBaseSp'.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerLyrics.kt:3503:22 Unresolved reference 'fillMaxSize'.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerLyrics.kt:3519:45 Unresolved reference 'fillMaxSize'.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerLyrics.kt:3528:45 Unresolved reference 'fillMaxSize'.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerLyrics.kt:3538:22 Unresolved reference 'fillMaxSize'.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerLyrics.kt:3550:73 Unresolved reference 'value'.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerLyrics.kt:3564:41 Unresolved reference 'fillMaxSize'.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerLyrics.kt:3571:14 Functions which invoke @Composable functions must be marked with the @Composable annotation
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerLyrics.kt:3581:18 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerLyrics.kt:3582:20 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerLyrics.kt:3585:13 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerLyrics.kt:3585:13 No value passed for parameter 'durationMs'.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerLyrics.kt:3593:17 No parameter with name 'verticalNudge' found.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerLyrics.kt:3597:28 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerLyrics.kt:3598:40 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerLyrics.kt:3599:9 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerLyrics.kt:3619:22 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerLyrics.kt:3623:36 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerLyrics.kt:3625:5 @Composable invocations can only happen from the context of a @Composable function
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerLyrics.kt:3679:5 Functions which invoke @Composable functions must be marked with the @Composable annotation
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerLyrics.kt:3679:30 Unresolved reference 'LyricsStyle'.
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/sharedUi/src/jvmSharedMain/kotlin/com/music/bitchord/ui/player/PlayerLyrics.kt:3680:16 @Composable invocations can only happen from the context of a @Composable function
