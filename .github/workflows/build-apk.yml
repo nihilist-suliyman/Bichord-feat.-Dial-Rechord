@@ -1,51 +1,37 @@
 name: Build APK
-
 on:
   workflow_dispatch:
   push:
-    branches:
-      - feat/rechord-dial-ports
-    paths:
-      - '.github/workflows/build-apk.yml'
-      - 'app/**'
-      - 'shared/**'
-      - 'sharedUi/**'
-      - 'build.gradle*'
-      - 'settings.gradle*'
-      - 'gradle.properties'
-      - 'gradle/**'
-
+    branches: [feat/rechord-dial-ports]
+    paths: ['.github/workflows/build-apk.yml', 'app/**', 'shared/**', 'sharedUi/**', 'build.gradle*', 'settings.gradle*', 'gradle.properties', 'gradle/**']
 permissions:
   contents: write
-
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: '17'}
       - name: Build debug APK
         run: |
           set -o pipefail
           ./gradlew :app:assembleDebug --stacktrace 2>&1 | tee build_output.txt
-
       - name: Capture error log
         if: failure()
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        env: {GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}'}
         run: |
-          tail -n 200 build_output.txt > build-error.log 2>/dev/null || echo "no build output captured" > build-error.log
-          echo "===== BUILD ERROR TAIL START ====="
+          grep -E "^[we]: " build_output.txt | head -n 120 > build-error.log || true
+          if [ ! -s build-error.log ]; then
+            grep -E "error:|FAILURE|Caused by|Execution failed" build_output.txt | head -n 120 > build-error.log || true
+          fi
+          if [ ! -s build-error.log ]; then
+            tail -n 200 build_output.txt > build-error.log
+          fi
+          echo "===== BUILD ERROR START ====="
           cat build-error.log
-          echo "===== BUILD ERROR TAIL END ====="
+          echo "===== BUILD ERROR END ====="
           B64=$(base64 -w0 build-error.log)
           SHA=$(curl -s -H "Authorization: Bearer $GITHUB_TOKEN" "https://api.github.com/repos/$GITHUB_REPOSITORY/contents/build-error.log?ref=feat/rechord-dial-ports" | jq -r '.sha // empty')
           curl -s -o /dev/null -w "contents-api-push HTTP %{http_code}\n" -X PUT -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json" "https://api.github.com/repos/$GITHUB_REPOSITORY/contents/build-error.log" -d "{\"message\":\"CI: build error log\",\"content\":\"$B64\",\"branch\":\"feat/rechord-dial-ports\",\"sha\":\"$SHA\"}"
@@ -54,17 +40,11 @@ jobs:
           git add build-error.log || true
           git commit -m "CI: capture build error log" || true
           git push || echo "git push failed - log sent via contents API instead"
-
       - name: Upload error log artifact
         if: failure()
         uses: actions/upload-artifact@v4
-        with:
-          name: build-error-log
-          path: build-error.log
-
+        with: {name: build-error-log, path: build-error.log}
       - name: Upload debug APK
         if: success()
         uses: actions/upload-artifact@v4
-        with:
-          name: bitchord-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+        with: {name: bitchord-debug-apk, path: app/build/outputs/apk/debug/*.apk}
