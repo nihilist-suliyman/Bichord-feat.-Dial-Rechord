@@ -131,7 +131,7 @@ applyPortFixes()
  * contain a comment-opening or comment-closing sequence of its own.
  */
 findProject(":app")?.let { app ->
-    app.tasks.register<org.gradle.api.tasks.bundling.Copy>("stageApksForCIUpload") {
+    app.tasks.register<org.gradle.api.tasks.Copy>("stageApksForCIUpload") {
         from(app.layout.buildDirectory.dir("outputs/apk")) {
             include("*/debug/*.apk")
             eachFile {
