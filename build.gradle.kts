@@ -77,26 +77,30 @@ plugins {
 }
 
 /*
- * PORT-FIX bridge (temporary, documented in port-patch/README.md):
- * runs port-patch/apply_fixes.py at configuration time, before any compilation
- * task reads the Kotlin sources. The script is idempotent (every step checks its
- * own marker and skips when already applied) and fails the build loudly if a fix
- * cannot be applied, so a broken patch can never silently produce broken sources.
- * It restores the shared helpers the ReChord/Dial port's skin files reference;
- * see NOTICE.md for upstream attribution.
+ * PORT-FIX bridge (temporary, documented in port-patch/README.md;
+ * round 3 patches the :app module's own compile errors):
+ * runs the port-patch scripts at configuration time, before any compilation
+ * task reads the Kotlin sources. Each script is idempotent (every step checks
+ * its own marker and skips when already applied) and fails the build loudly if
+ * a fix cannot be applied, so a broken patch can never silently produce broken
+ * sources. They restore the shared helpers the ReChord/Dial port's skin files
+ * reference, and fix the port's own compile errors; see NOTICE.md for
+ * upstream attribution.
  */
 fun applyPortFixes() {
-    val script = rootDir.resolve("port-patch/apply_fixes.py")
-    if (!script.isFile) return
-    val p = ProcessBuilder("python3", script.absolutePath)
-        .directory(rootDir)
-        .redirectErrorStream(true)
-        .start()
-    val out = p.inputStream.bufferedReader().readText()
-    p.waitFor()
-    println(out.trim())
-    if (p.exitValue() != 0) {
-        throw GradleException("PORT-FIX: apply_fixes.py failed -- see output above")
+    for (name in listOf("port-patch/apply_fixes.py", "port-patch/apply_fixes_r3.py")) {
+        val script = rootDir.resolve(name)
+        if (!script.isFile) continue
+        val p = ProcessBuilder("python3", script.absolutePath)
+            .directory(rootDir)
+            .redirectErrorStream(true)
+            .start()
+        val out = p.inputStream.bufferedReader().readText()
+        p.waitFor()
+        println(out.trim())
+        if (p.exitValue() != 0) {
+            throw GradleException("PORT-FIX: $name failed -- see output above")
+        }
     }
 }
 applyPortFixes()
