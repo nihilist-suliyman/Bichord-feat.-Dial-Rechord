@@ -88,7 +88,8 @@ object NowPlayingLayoutSettings {
             putString(VINYL_COLOR_MODE, value.colorMode.name)
             putString(VINYL_FINISH, value.finish.name)
             putInt(VINYL_CUSTOM_COLOR, value.customColor)
-            if (value.secondaryColor != null) putInt(VINYL_SECONDARY_COLOR, value.secondaryColor) else remove(VINYL_SECONDARY_COLOR)
+            val secondary = value.secondaryColor
+            if (secondary != null) putInt(VINYL_SECONDARY_COLOR, secondary) else remove(VINYL_SECONDARY_COLOR)
             apply()
         }
     }

@@ -9,6 +9,7 @@ import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.shape.CornerBasedShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -44,7 +45,13 @@ fun LiquidDialogPanel(
 ) {
     val useGlass = backdrop != null && isGlassSupported() && !AppSettings.reduceDynamicBlur.value
     Surface(
-        modifier = modifier.then(if (useGlass) Modifier.liquidGlass(shape, backdrop = backdrop) else Modifier),
+        modifier = modifier.then(
+            if (useGlass && shape is CornerBasedShape) {
+                Modifier.liquidGlass(shape, backdrop = backdrop)
+            } else {
+                Modifier
+            },
+        ),
         shape = shape,
         color = if (useGlass) Color.Transparent else MaterialTheme.colorScheme.surface,
         contentColor = if (useGlass) Color.White else Color.Unspecified,
