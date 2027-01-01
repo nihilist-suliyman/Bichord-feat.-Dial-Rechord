@@ -104,3 +104,46 @@ fun applyPortFixes() {
     }
 }
 applyPortFixes()
+
+/*
+ * CI artifact staging: the workflow's upload step watches the flat
+ * app/build/outputs/apk/debug/ directory, but AGP writes APKs into
+ * flavor-prefixed trees (apk/dev/debug/, apk/prod/debug/), and
+ * upload-artifact's default if-no-files-found is "warn" -- an empty glob goes
+ * green while uploading nothing, which is exactly what run #8 did: a green
+ * build with no artifact registered. The workflow file itself cannot be
+ * edited by the token this repository's automations run under (a GitHub App
+ * needs the workflows permission for .github/workflows/*), so the APKs are
+ * staged where the glob can see them instead.
+ *
+ * Every debug APK is copied flattened into apk/debug/. A flavor directory's
+ * name is prefixed onto any file whose own name does not already carry it, so
+ * the dev and prod APKs cannot overwrite each other however AGP names them.
+ * The include pattern cannot match the staging directory itself: a staged
+ * file's relative path (debug/app-*.apk) has one segment where
+ * */debug/*.apk demands two before the extension.
+ *
+ * Wired to the aggregate :app:assembleDebug the CI build runs, via
+ * finalizedBy: staging runs on every build, whether or not the variants were
+ * up-to-date, and sits behind the compile rather than before it.
+ */
+findProject(":app")?.let { app ->
+    app.tasks.register<org.gradle.api.tasks.bundling.Copy>("stageApksForCIUpload") {
+        from(app.layout.buildDirectory.dir("outputs/apk")) {
+            include("*/debug/*.apk")
+            eachFile {
+                val flavor = relativePath.pathString.split('/').first()
+                relativePath = if (name.contains(flavor)) {
+                    RelativePath(true, name)
+                } else {
+                    RelativePath(true, "$flavor-$name")
+                }
+            }
+            includeEmptyDirs = false
+        }
+        into(app.layout.buildDirectory.dir("outputs/apk/debug"))
+    }
+    app.tasks.matching { it.name == "assembleDebug" }.configureEach {
+        finalizedBy("stageApksForCIUpload")
+    }
+}
