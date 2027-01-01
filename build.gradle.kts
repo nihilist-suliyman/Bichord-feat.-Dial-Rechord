@@ -113,19 +113,22 @@ applyPortFixes()
  * green while uploading nothing, which is exactly what run #8 did: a green
  * build with no artifact registered. The workflow file itself cannot be
  * edited by the token this repository's automations run under (a GitHub App
- * needs the workflows permission for .github/workflows/*), so the APKs are
- * staged where the glob can see them instead.
+ * needs the workflows permission for files under .github/workflows), so the
+ * APKs are staged where the glob can see them instead.
  *
  * Every debug APK is copied flattened into apk/debug/. A flavor directory's
  * name is prefixed onto any file whose own name does not already carry it, so
  * the dev and prod APKs cannot overwrite each other however AGP names them.
- * The include pattern cannot match the staging directory itself: a staged
- * file's relative path (debug/app-*.apk) has one segment where
- * */debug/*.apk demands two before the extension.
+ * The include pattern demands a flavor segment before the debug one, while a
+ * staged file's relative path starts at debug itself, so a re-run can never
+ * re-copy its own output.
  *
  * Wired to the aggregate :app:assembleDebug the CI build runs, via
  * finalizedBy: staging runs on every build, whether or not the variants were
  * up-to-date, and sits behind the compile rather than before it.
+ *
+ * Note for future edits: Kotlin block comments nest, so this text must never
+ * contain a comment-opening or comment-closing sequence of its own.
  */
 findProject(":app")?.let { app ->
     app.tasks.register<org.gradle.api.tasks.bundling.Copy>("stageApksForCIUpload") {
