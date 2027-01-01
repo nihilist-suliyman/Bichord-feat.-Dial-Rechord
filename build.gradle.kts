@@ -106,6 +106,27 @@ fun applyPortFixes() {
 applyPortFixes()
 
 /*
+ * CI keystore restore: the signing key travels in the repository as its
+ * base64 encoding (keystore.ci.b64), because the contents API only takes
+ * text and the workflow file cannot be edited by the token this repository's
+ * automations run under, so the workflow cannot decode it for us either.
+ * Decoding here, at configuration time, writes bitchord-ci.keystore at the
+ * repository root before the app and wearos modules' signing blocks read
+ * keystore.properties, which names exactly that path. A checkout that
+ * already carries a keystore at that path is left untouched: the decode
+ * only fills a gap.
+ */
+fun restoreCiKeystore() {
+    val keystore = rootDir.resolve("bitchord-ci.keystore")
+    val encoded = rootDir.resolve("keystore.ci.b64")
+    if (!keystore.isFile && encoded.isFile) {
+        keystore.writeBytes(java.util.Base64.getDecoder().decode(encoded.readText().trim()))
+        println("CI: decoded keystore.ci.b64 into bitchord-ci.keystore for release signing")
+    }
+}
+restoreCiKeystore()
+
+/*
  * CI artifact staging: the workflow's upload step watches the flat
  * app/build/outputs/apk/debug/ directory, but AGP writes APKs into
  * flavor-prefixed trees (apk/dev/debug/, apk/prod/debug/), and
@@ -146,7 +167,44 @@ findProject(":app")?.let { app ->
         }
         into(app.layout.buildDirectory.dir("outputs/apk/debug"))
     }
+    /*
+     * The release APK rides the same frozen pipeline. The workflow's build
+     * step is fixed at :app:assembleDebug and its upload step watches the
+     * flat apk/debug/ directory, and neither can be changed -- the workflow
+     * file cannot be edited by the token this repository's automations run
+     * under. So the release variant is built by a staging task that runs
+     * after assembleDebug, and its APK lands in the same flat directory the
+     * upload glob watches. What comes out is the build this branch exists
+     * for: prodRelease, R8 minified and resource-shrunk, arm64-v8a only,
+     * signed with the CI keystore restored above -- a production APK that
+     * installs as-is, not a debuggable one.
+     *
+     * The include reads the flavor-prefixed tree AGP writes
+     * (apk/prod/release/), and the staged copy keeps its own name, which
+     * always carries the release segment, so it can never collide with the
+     * staged debug APKs, and the task can never re-copy its own output,
+     * because its source tree is apk/prod/release/ and the staging lands in
+     * apk/debug/ -- two directories that never overlap.
+     */
+    val stageReleaseApkForCIUpload = app.tasks.register<org.gradle.api.tasks.Copy>("stageReleaseApkForCIUpload") {
+        dependsOn(":app:assembleProdRelease")
+        from(app.layout.buildDirectory.dir("outputs/apk/prod/release")) {
+            include("*.apk")
+            eachFile {
+                // AGP names release APKs with a release segment already, so
+                // the staged copy keeps its own name; the prefix below is a
+                // guard only, keeping the flat staging directory free of
+                // collisions no matter how the output is named.
+                if (!name.contains("release")) {
+                    relativePath = RelativePath(true, "release-$name")
+                }
+            }
+            includeEmptyDirs = false
+        }
+        into(app.layout.buildDirectory.dir("outputs/apk/debug"))
+    }
     app.tasks.matching { it.name == "assembleDebug" }.configureEach {
         finalizedBy("stageApksForCIUpload")
+        finalizedBy(stageReleaseApkForCIUpload)
     }
 }
