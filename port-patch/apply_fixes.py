@@ -8,6 +8,13 @@ definitions those skins use. This script restores them, pulling the bigger block
 verbatim from the pinned ReChord upstream (github.com/dabestakoh/ReChord @
 9f867e437995d933cf0aed4cc83610789883eadf, GPL-3.0 -- see NOTICE.md).
 
+Round 2 (from the run #3 build log): the remaining compile errors in
+:sharedUi:compileDebugKotlin were missing imports the upstream file has
+(onGloballyPositioned, LyricWord, unit.Dp for the footer-padding helper),
+file-private declarations the skins reach across files (LYRIC_EASING,
+SlidingPlayerDeck), and the posterPlatformTextStyle expect/actual trio the
+port dropped from the PlayerPlatformUi files.
+
 Idempotent: every step checks its own marker and is skipped when already applied.
 Exits non-zero with a clear message if any step cannot be completed.
 """
@@ -198,6 +205,9 @@ else:
 p = os.path.join(PLAYER, "LandscapePlayer.kt")
 s = read(p)
 if not done(s, "internal fun landscapeFooterBottomPadding"):
+    s = edit(s, "import androidx.compose.ui.unit.dp\n",
+             "import androidx.compose.ui.unit.Dp\nimport androidx.compose.ui.unit.dp\n",
+             "LandscapePlayer: Dp import", p)
     s = edit(s, "private val LANDSCAPE_COMPACT_HEIGHT = 440.dp\n",
 """private val LANDSCAPE_COMPACT_HEIGHT = 440.dp
 
@@ -271,6 +281,9 @@ internal fun playerHandleTop(panelFraction: Float) =
     s = edit(s, "                                translationProgress = 1f,",
              "                                translationProgress = remember { mutableStateOf(1f) },",
              "NowPlayingScreen: translationProgress State", p)
+    s = edit(s, "private fun SlidingPlayerDeck(",
+             "internal fun SlidingPlayerDeck(",
+             "NowPlayingScreen: SlidingPlayerDeck internal", p)
     write(p, s)
 else:
     LOG.append("NowPlayingScreen: already fixed, skip")
@@ -407,6 +420,15 @@ private fun PresetLyricLine(
     s = edit(s, "import androidx.compose.ui.text.style.TextOverflow\n",
              "import androidx.compose.ui.text.AnnotatedString\nimport androidx.compose.ui.text.style.TextOverflow\nimport androidx.compose.runtime.Immutable\nimport com.music.bitchord.data.settings.LyricsStyle\n",
              "PlayerLyrics: misc imports", p)
+    s = edit(s, "import androidx.compose.ui.layout.layout\n",
+             "import androidx.compose.ui.layout.layout\nimport androidx.compose.ui.layout.onGloballyPositioned\n",
+             "PlayerLyrics: onGloballyPositioned import", p)
+    s = edit(s, "import com.music.bitchord.data.lyrics.LyricLine\n",
+             "import com.music.bitchord.data.lyrics.LyricLine\nimport com.music.bitchord.data.lyrics.LyricWord\n",
+             "PlayerLyrics: LyricWord import", p)
+    s = edit(s, "private val LYRIC_EASING = CubicBezierEasing(0.41f, 0f, 0.12f, 0.99f)",
+             "internal val LYRIC_EASING = CubicBezierEasing(0.41f, 0f, 0.12f, 0.99f)",
+             "PlayerLyrics: LYRIC_EASING internal", p)
     s = edit(s, """// ---- Poster layout lyric slots (ported from ReChord, GPL-3.0) ----
 
 internal fun PosterLyricSpotlight(""",
@@ -471,6 +493,48 @@ if "rememberArtworkMesh(artworkUrl, null, artPx, skinBinding?.ambientSeed)" in s
     write(p, s)
 else:
     LOG.append("AlternateNowPlaying: already fixed, skip")
+
+# ---------------------------------------------------------------- PlayerPlatformUi.kt: poster text style expect (round 2)
+p = os.path.join(PLAYER, "PlayerPlatformUi.kt")
+s = read(p)
+if not done(s, "internal expect fun posterPlatformTextStyle"):
+    s = edit(s, "import androidx.compose.ui.graphics.drawscope.DrawScope\n",
+             "import androidx.compose.ui.graphics.drawscope.DrawScope\nimport androidx.compose.ui.text.PlatformTextStyle\n",
+             "PlayerPlatformUi: PlatformTextStyle import", p)
+    s = edit(s, "/** The playback-synced marquee is only used in the Android player strip. */\ninternal expect val supportsLyricStripMarquee: Boolean\n",
+             "/** The playback-synced marquee is only used in the Android player strip. */\ninternal expect val supportsLyricStripMarquee: Boolean\n\n/** Platform text style removing extra vertical font padding for tight poster lyrics on Android. */\ninternal expect fun posterPlatformTextStyle(): PlatformTextStyle?\n",
+             "PlayerPlatformUi: posterPlatformTextStyle expect", p)
+    write(p, s)
+else:
+    LOG.append("PlayerPlatformUi: already has posterPlatformTextStyle, skip")
+
+# ---------------------------------------------------------------- PlayerPlatformUi.android.kt: poster text style actual (round 2)
+p = os.path.join(ROOT, "sharedUi/src/androidMain/kotlin/com/music/bitchord/ui/player/PlayerPlatformUi.android.kt")
+s = read(p)
+if not done(s, "internal actual fun posterPlatformTextStyle"):
+    s = edit(s, "import androidx.appcompat.app.AppCompatDelegate\n",
+             "import androidx.appcompat.app.AppCompatDelegate\nimport androidx.compose.ui.text.PlatformTextStyle\n",
+             "PlayerPlatformUi.android: PlatformTextStyle import", p)
+    s = edit(s, "internal actual val supportsLyricStripMarquee: Boolean = true\n",
+             "internal actual val supportsLyricStripMarquee: Boolean = true\n\ninternal actual fun posterPlatformTextStyle(): PlatformTextStyle? =\n    PlatformTextStyle(includeFontPadding = false)\n",
+             "PlayerPlatformUi.android: posterPlatformTextStyle actual", p)
+    write(p, s)
+else:
+    LOG.append("PlayerPlatformUi.android: already has actual, skip")
+
+# ---------------------------------------------------------------- PlayerPlatformUi.jvm.kt: poster text style actual (round 2)
+p = os.path.join(ROOT, "sharedUi/src/jvmMain/kotlin/com/music/bitchord/ui/player/PlayerPlatformUi.jvm.kt")
+s = read(p)
+if not done(s, "internal actual fun posterPlatformTextStyle"):
+    s = edit(s, "import androidx.compose.ui.graphics.nativeCanvas\n",
+             "import androidx.compose.ui.graphics.nativeCanvas\nimport androidx.compose.ui.text.PlatformTextStyle\n",
+             "PlayerPlatformUi.jvm: PlatformTextStyle import", p)
+    s = edit(s, "internal actual val supportsLyricStripMarquee: Boolean = false\n",
+             "internal actual val supportsLyricStripMarquee: Boolean = false\n\ninternal actual fun posterPlatformTextStyle(): PlatformTextStyle? = null\n",
+             "PlayerPlatformUi.jvm: posterPlatformTextStyle actual", p)
+    write(p, s)
+else:
+    LOG.append("PlayerPlatformUi.jvm: already has actual, skip")
 
 LOG.append("PORT-FIX done")
 print("\n".join(LOG))
