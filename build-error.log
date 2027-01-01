@@ -1,2 +1,16 @@
-e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/build.gradle.kts:133:24: Function invocation 'debug(...)' expected
-e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/build.gradle.kts:133:24: Unresolved reference. None of the following candidates is applicable because of receiver type mismatch: 
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/build.gradle.kts:134:54: Unresolved reference: Copy
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/build.gradle.kts:134:84: Type mismatch: inferred type is () -> Unit but Class<TypeVariable(T)!>! was expected
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/build.gradle.kts:135:9: Unresolved reference. None of the following candidates is applicable because of receiver type mismatch: 
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/build.gradle.kts:136:13: Unresolved reference: include
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/build.gradle.kts:137:13: Unresolved reference: eachFile
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/build.gradle.kts:138:30: Function invocation 'relativePath(...)' expected
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/build.gradle.kts:138:30: No value passed for parameter 'path'
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/build.gradle.kts:138:43: Unresolved reference: pathString
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/build.gradle.kts:139:17: Function invocation 'relativePath(...)' expected
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/build.gradle.kts:139:17: No value passed for parameter 'path'
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/build.gradle.kts:139:17: Variable expected
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/build.gradle.kts:139:41: Overload resolution ambiguity: 
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/build.gradle.kts:139:59: Type mismatch: inferred type is RelativePath but String was expected
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/build.gradle.kts:141:24: Type mismatch: inferred type is RelativePath but String was expected
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/build.gradle.kts:145:13: Unresolved reference: includeEmptyDirs
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/build.gradle.kts:147:9: Unresolved reference: into
