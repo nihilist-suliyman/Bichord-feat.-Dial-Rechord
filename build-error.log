@@ -1,10 +1,2 @@
-w: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/build.gradle.kts:241:8: 'buildFinished(Closure<(raw) Any!>!): Unit' is deprecated. Deprecated in Java
-e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/build.gradle.kts:241:22: Type mismatch: inferred type is ([Error type: Cannot infer a lambda parameter type]) -> Unit but Closure<(raw) Any!>! was expected
-e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/build.gradle.kts:241:24: Cannot infer a type for this parameter. Please specify it explicitly.
-w: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/build.gradle.kts:242:5: Unreachable code
-w: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/build.gradle.kts:242:9: Variable 'failure' is never used
-w: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/build.gradle.kts:243:5: Unreachable code
-w: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/build.gradle.kts:244:5: Unreachable code
-w: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/build.gradle.kts:245:5: Unreachable code
-w: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/build.gradle.kts:246:5: Unreachable code
-w: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/build.gradle.kts:251:5: Unreachable code
+w: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/build.gradle.kts:250:8: 'buildFinished(Closure<(raw) Any!>!): Unit' is deprecated. Deprecated in Java
+e: file:///home/runner/work/Bichord-feat.-Dial-Rechord/Bichord-feat.-Dial-Rechord/build.gradle.kts:250:22: Type mismatch: inferred type is (BuildResult) -> Unit but Closure<(raw) Any!>! was expected
