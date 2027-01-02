@@ -131,30 +131,49 @@ restoreCiKeystore()
 /*
  * CI artifact staging: the workflow's upload step watches the flat
  * app/build/outputs/apk/debug/ directory, but AGP writes APKs into
- * flavor-prefixed trees (apk/dev/debug/, apk/prod/debug/), and
- * upload-artifact's default if-no-files-found is "warn" -- an empty glob goes
- * green while uploading nothing, which is exactly what run #8 did: a green
- * build with no artifact registered. The workflow file itself cannot be
+ * flavor-prefixed trees (apk/dev/debug/, apk/prod/debug/, apk/prod/release/),
+ * and upload-artifact's default if-no-files-found is "warn" -- an empty glob
+ * goes green while uploading nothing, which is exactly what run #8 did: a
+ * green build with no artifact registered. The workflow file itself cannot be
  * edited by the token this repository's automations run under (a GitHub App
  * needs the workflows permission for files under .github/workflows), so the
  * APKs are staged where the glob can see them instead.
  *
- * Every debug APK is copied flattened into apk/debug/. A flavor directory's
- * name is prefixed onto any file whose own name does not already carry it, so
- * the dev and prod APKs cannot overwrite each other however AGP names them.
- * The include pattern demands a flavor segment before the debug one, while a
- * staged file's relative path starts at debug itself, so a re-run can never
- * re-copy its own output.
+ * ONE task stages every APK the upload glob must see. It used to be two Copy
+ * tasks, and the first run after the release one was added died on exactly
+ * that: both declared the same @OutputDirectory (apk/debug/), and the debug
+ * one read apk/ without depending on the package tasks that write it, so
+ * Gradle's work validation failed the build before a byte was staged --
+ * reported as "A problem was found with the configuration of task
+ * ':app:stageReleaseApkForCIUpload' (type 'Copy')", the first of the pair the
+ * scheduler validated. One task means one output directory and one declared
+ * set of dependencies: no overlap, no undeclared input.
  *
- * Wired to the aggregate :app:assembleDebug the CI build runs, via
- * finalizedBy: staging runs on every build, whether or not the variants were
- * up-to-date, and sits behind the compile rather than before it.
+ * dependsOn covers everything the specs actually read: assembleProdRelease
+ * builds (and transitively packages) the release APK, and the two debug
+ * package tasks produce the flavor debug APKs the first spec copies. The
+ * finalizer edge from :app:assembleDebug stays: staging runs on every build,
+ * whether or not the variants were up-to-date, and sits behind the build
+ * rather than before it.
+ *
+ * Debug APKs are copied flattened, with the flavor directory's name prefixed
+ * onto any file whose own name does not already carry it, so the dev and prod
+ * APKs cannot overwrite each other. The include pattern demands a flavor
+ * segment before the debug one, while a staged file's relative path starts at
+ * debug itself, so a re-run can never re-copy its own output -- nor the
+ * staged release APK, which lands directly in debug/.
+ *
+ * The staged release copy keeps its own name, which always carries the
+ * release segment and cannot collide with the staged debug APKs; the prefix
+ * below is a guard only, keeping the flat staging directory free of
+ * collisions no matter how the output is named.
  *
  * Note for future edits: Kotlin block comments nest, so this text must never
  * contain a comment-opening or comment-closing sequence of its own.
  */
 findProject(":app")?.let { app ->
-    app.tasks.register<org.gradle.api.tasks.Copy>("stageApksForCIUpload") {
+    val stageApksForCIUpload = app.tasks.register<org.gradle.api.tasks.Copy>("stageApksForCIUpload") {
+        dependsOn(":app:assembleProdRelease", ":app:packageProdDebug", ":app:packageDevDebug")
         from(app.layout.buildDirectory.dir("outputs/apk")) {
             include("*/debug/*.apk")
             eachFile {
@@ -167,36 +186,9 @@ findProject(":app")?.let { app ->
             }
             includeEmptyDirs = false
         }
-        into(app.layout.buildDirectory.dir("outputs/apk/debug"))
-    }
-    /*
-     * The release APK rides the same frozen pipeline. The workflow's build
-     * step is fixed at :app:assembleDebug and its upload step watches the
-     * flat apk/debug/ directory, and neither can be changed -- the workflow
-     * file cannot be edited by the token this repository's automations run
-     * under. So the release variant is built by a staging task that runs
-     * after assembleDebug, and its APK lands in the same flat directory the
-     * upload glob watches. What comes out is the build this branch exists
-     * for: prodRelease, R8 minified and resource-shrunk, arm64-v8a only,
-     * signed with the CI keystore restored above -- a production APK that
-     * installs as-is, not a debuggable one.
-     *
-     * The include reads the flavor-prefixed tree AGP writes
-     * (apk/prod/release/), and the staged copy keeps its own name, which
-     * always carries the release segment, so it can never collide with the
-     * staged debug APKs, and the task can never re-copy its own output,
-     * because its source tree is apk/prod/release/ and the staging lands in
-     * apk/debug/ -- two directories that never overlap.
-     */
-    val stageReleaseApkForCIUpload = app.tasks.register<org.gradle.api.tasks.Copy>("stageReleaseApkForCIUpload") {
-        dependsOn(":app:assembleProdRelease")
         from(app.layout.buildDirectory.dir("outputs/apk/prod/release")) {
             include("*.apk")
             eachFile {
-                // AGP names release APKs with a release segment already, so
-                // the staged copy keeps its own name; the prefix below is a
-                // guard only, keeping the flat staging directory free of
-                // collisions no matter how the output is named.
                 if (!name.contains("release")) {
                     relativePath = RelativePath(true, "release-$name")
                 }
@@ -206,8 +198,7 @@ findProject(":app")?.let { app ->
         into(app.layout.buildDirectory.dir("outputs/apk/debug"))
     }
     app.tasks.matching { it.name == "assembleDebug" }.configureEach {
-        finalizedBy("stageApksForCIUpload")
-        finalizedBy(stageReleaseApkForCIUpload)
+        finalizedBy(stageApksForCIUpload)
     }
 }
 
@@ -219,18 +210,21 @@ findProject(":app")?.let { app ->
  * build failed -- never reached it: Gradle's failure report ("FAILURE: Build
  * failed with an exception.") matches none of the capture patterns.
  *
- * Two Gradle-side fixes, neither touching the frozen file:
+ * Three Gradle-side fixes, none touching the frozen file:
  *
  * -nowarn on every Kotlin compilation task silences the warnings, so the
  * capture quota is free for error lines. Errors pass straight through:
  * the flag suppresses warnings only.
  *
- * buildFinished prints the failure chain (every exception in the cause chain
- * plus the top stack frames) prefixed "e: ", the one prefix the capture grep
- * matches. Whatever the failure is -- R8 missing classes, a signing problem,
- * a failed watch-APK bundling step -- its first line and its causes land in
- * build-error.log on the branch, which is the whole point: the next run
- * must not be another one we cannot read.
+ * The hook below prints, on failure: every top-level build failure
+ * (BuildResult.getFailures(), not just the first), every cause in each
+ * chain (Gradle's LocationAwareException hides sibling task failures behind
+ * its single getCause(), and MultiCauseException wrappers carry several),
+ * and EVERY LINE of every message prefixed "e: " -- the one prefix the
+ * capture grep matches. The per-line prefix matters: the first hook iteration
+ * printed a WorkValidationException whose multi-line Reason lines fell off
+ * the grep, so the log named the failing task but not why. With a successful
+ * build the hook prints nothing at all.
  *
  * Why the hook is a groovy.lang.Closure subclass: on Gradle 8.11.1 the
  * Kotlin DSL resolves buildFinished to its legacy Closure overload, and a
@@ -240,9 +234,7 @@ findProject(":app")?.let { app ->
  * (BuildResult) -> Unit but Closure was expected"). Passing an actual
  * Closure subclass whose doCall(result) method carries the body dispatches
  * cleanly through Groovy's reflective call, which is how this deprecated
- * overload was always meant to be used. Verified end to end against
- * Gradle 8.11.1 with a deliberately failing task: the chain prints as
- * "e:" lines on failure and nothing at all on success.
+ * overload was always meant to be used.
  */
 subprojects {
     tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask<*>>().configureEach {
@@ -255,17 +247,29 @@ subprojects {
 val ciFailureHook = object : Closure<Unit>(null) {
     @Suppress("unused")
     fun doCall(result: org.gradle.BuildResult) {
-        val failure = result.failure
-        if (failure != null) {
-            println("e: ===== Gradle failure chain (CI capture) =====")
-            var t: Throwable? = failure
-            var depth = 0
-            while (t != null) {
-                println("e: [$depth] ${t.javaClass.name}: ${t.message}")
-                t = t.cause
-                depth += 1
+        val reported = result.failures
+        val failures = if (reported.isNullOrEmpty()) listOfNotNull(result.failure) else reported
+        if (failures.isEmpty()) return
+        println("e: ===== Gradle failure report (CI capture) =====")
+        println("e: ${failures.size} top-level failure(s); every message line is prefixed for the frozen grep")
+        failures.forEachIndexed { i, failure ->
+            println("e: --- failure [$i] ---")
+            val visited = java.util.IdentityHashMap<Any, Boolean>()
+            fun walk(t: Throwable?, depth: Int) {
+                if (t == null || visited.put(t, true) == true) return
+                val header = "${t.javaClass.name}: "
+                t.message?.lines()?.take(25)?.forEachIndexed { li, line ->
+                    println("e: [$i:$depth] ${if (li == 0) header else "      "}$line")
+                }
+                val causes: List<Throwable> = when (t) {
+                    is org.gradle.internal.exceptions.LocationAwareException -> t.reportableCauses
+                    is org.gradle.internal.exceptions.MultiCauseException -> t.causes
+                    else -> listOfNotNull(t.cause)
+                }
+                causes.forEach { walk(it, depth + 1) }
             }
-            failure.stackTrace.take(15).forEach { println("e:   at $it") }
+            walk(failure, 0)
+            failure.stackTrace.take(8).forEach { println("e:   at $it") }
         }
     }
 }
