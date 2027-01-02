@@ -116,6 +116,13 @@ android {
         compose = true
         resValues = true
     }
+    lint {
+        // Same reason as :app (see its build file): AGP 8.10.1's embedded
+        // lint Kotlin cannot read this graph's newer Kotlin metadata, and
+        // lintVitalRelease would fail the watch APK before it is built.
+        checkReleaseBuilds = false
+        abortOnError = false
+    }
     packaging {
         resources {
             excludes += setOf(

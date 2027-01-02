@@ -247,6 +247,20 @@ android {
         compose = true
         buildConfig = true
     }
+    lint {
+        // AGP 8.10.1's lint bundles a Kotlin 2.1 analysis compiler. This
+        // build's dependency graph is compiled with newer Kotlin than that —
+        // Ktor 3.6.x with 2.3 metadata, kotlinx-serialization 1.13 with 2.4,
+        // kotlin-stdlib 2.5 and InnerTubeX with 2.5 — and lint reads all of
+        // it with the embedded compiler, dying on every jar with "Module was
+        // compiled with an incompatible version of Kotlin ... expected
+        // version is 2.1.0" before analyzing a single file. The build itself
+        // compiles cleanly with 2.4.21; lint is static analysis, not an APK
+        // producer, so the CI release build turns it off rather than
+        // upgrading AGP for it.
+        checkReleaseBuilds = false
+        abortOnError = false
+    }
     testOptions {
         unitTests {
             // Unit tests run against a stub android.jar whose methods throw
