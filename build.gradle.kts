@@ -1,3 +1,5 @@
+import groovy.lang.Closure
+
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
 buildscript {
     repositories {
@@ -230,14 +232,17 @@ findProject(":app")?.let { app ->
  * build-error.log on the branch, which is the whole point: the next run
  * must not be another one we cannot read.
  *
- * Run #13 note: the hook's parameter must carry its type explicitly. With
- * a bare lambda, Kotlin cannot tell the (deprecated) Action overload from
- * the legacy Closure one, infers an error type for the parameter, and the
- * script itself fails to compile -- which failed the whole build before any
- * task ran. An explicit org.gradle.BuildResult pins SAM conversion to the
- * Action overload, and the guard is an if rather than a labeled return,
- * because a labeled return inside an unresolvable lambda was the original
- * inference breaker.
+ * Why the hook is a groovy.lang.Closure subclass: on Gradle 8.11.1 the
+ * Kotlin DSL resolves buildFinished to its legacy Closure overload, and a
+ * Kotlin lambda cannot SAM-convert to groovy.lang.Closure -- so the bare
+ * lambda failed script compilation (run #13) and even the explicitly-typed
+ * lambda failed the same way (run #15, "Type mismatch: inferred type is
+ * (BuildResult) -> Unit but Closure was expected"). Passing an actual
+ * Closure subclass whose doCall(result) method carries the body dispatches
+ * cleanly through Groovy's reflective call, which is how this deprecated
+ * overload was always meant to be used. Verified end to end against
+ * Gradle 8.11.1 with a deliberately failing task: the chain prints as
+ * "e:" lines on failure and nothing at all on success.
  */
 subprojects {
     tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask<*>>().configureEach {
@@ -247,17 +252,21 @@ subprojects {
     }
 }
 
-gradle.buildFinished { result: org.gradle.BuildResult ->
-    val failure = result.failure
-    if (failure != null) {
-        println("e: ===== Gradle failure chain (CI capture) =====")
-        var t: Throwable? = failure
-        var depth = 0
-        while (t != null) {
-            println("e: [$depth] ${t.javaClass.name}: ${t.message}")
-            t = t.cause
-            depth += 1
+val ciFailureHook = object : Closure<Unit>(null) {
+    @Suppress("unused")
+    fun doCall(result: org.gradle.BuildResult) {
+        val failure = result.failure
+        if (failure != null) {
+            println("e: ===== Gradle failure chain (CI capture) =====")
+            var t: Throwable? = failure
+            var depth = 0
+            while (t != null) {
+                println("e: [$depth] ${t.javaClass.name}: ${t.message}")
+                t = t.cause
+                depth += 1
+            }
+            failure.stackTrace.take(15).forEach { println("e:   at $it") }
         }
-        failure.stackTrace.take(15).forEach { println("e:   at $it") }
     }
 }
+gradle.buildFinished(ciFailureHook)
