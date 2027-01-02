@@ -229,6 +229,15 @@ findProject(":app")?.let { app ->
  * a failed watch-APK bundling step -- its first line and its causes land in
  * build-error.log on the branch, which is the whole point: the next run
  * must not be another one we cannot read.
+ *
+ * Run #13 note: the hook's parameter must carry its type explicitly. With
+ * a bare lambda, Kotlin cannot tell the (deprecated) Action overload from
+ * the legacy Closure one, infers an error type for the parameter, and the
+ * script itself fails to compile -- which failed the whole build before any
+ * task ran. An explicit org.gradle.BuildResult pins SAM conversion to the
+ * Action overload, and the guard is an if rather than a labeled return,
+ * because a labeled return inside an unresolvable lambda was the original
+ * inference breaker.
  */
 subprojects {
     tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask<*>>().configureEach {
@@ -238,15 +247,17 @@ subprojects {
     }
 }
 
-gradle.buildFinished { result ->
-    val failure = result.failure ?: return@buildFinished
-    println("e: ===== Gradle failure chain (CI capture) =====")
-    var t: Throwable? = failure
-    var depth = 0
-    while (t != null) {
-        println("e: [$depth] ${t.javaClass.name}: ${t.message}")
-        t = t.cause
-        depth += 1
+gradle.buildFinished { result: org.gradle.BuildResult ->
+    val failure = result.failure
+    if (failure != null) {
+        println("e: ===== Gradle failure chain (CI capture) =====")
+        var t: Throwable? = failure
+        var depth = 0
+        while (t != null) {
+            println("e: [$depth] ${t.javaClass.name}: ${t.message}")
+            t = t.cause
+            depth += 1
+        }
+        failure.stackTrace.take(15).forEach { println("e:   at $it") }
     }
-    failure.stackTrace.take(15).forEach { println("e:   at $it") }
 }
