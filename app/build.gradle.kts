@@ -119,8 +119,12 @@ android {
         abi {
             isEnable = true
             reset()
-            include("armeabi-v7a", "arm64-v8a", "x86_64")
-            isUniversalApk = true
+            // One ABI only: every modern phone is arm64-v8a, and the 32-bit
+            // armeabi-v7a and the x86_64 emulator libraries would only add
+            // weight to the APK. A universal APK is off for the same reason.
+            // Re-add an ABI here if an emulator or a 32-bit build is needed.
+            include("arm64-v8a")
+            isUniversalApk = false
         }
     }
 
