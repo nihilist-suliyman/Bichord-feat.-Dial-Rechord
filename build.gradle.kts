@@ -216,15 +216,26 @@ findProject(":app")?.let { app ->
  * capture quota is free for error lines. Errors pass straight through:
  * the flag suppresses warnings only.
  *
- * The hook below prints, on failure: every top-level build failure
- * (BuildResult.getFailures(), not just the first), every cause in each
- * chain (Gradle's LocationAwareException hides sibling task failures behind
- * its single getCause(), and MultiCauseException wrappers carry several),
- * and EVERY LINE of every message prefixed "e: " -- the one prefix the
- * capture grep matches. The per-line prefix matters: the first hook iteration
- * printed a WorkValidationException whose multi-line Reason lines fell off
- * the grep, so the log named the failing task but not why. With a successful
+ * The hook below prints, on failure: the build's top failure
+ * (BuildResult.getFailure -- Gradle hands back the analyser-transformed
+ * exception), every cause in each chain, and EVERY LINE of every message
+ * prefixed "e: " -- the one prefix the capture grep matches. The per-line
+ * prefix matters twice over: the first hook iteration printed a
+ * WorkValidationException whose multi-line Reason lines fell off the grep,
+ * so the log named the failing task but not why; and the walk itself matters
+ * because Gradle's LocationAwareException hides the sibling task failures of
+ * a multi-failure build behind its single getCause() -- its
+ * reportableCauses, and MultiCauseException wrappers' causes, carry every
+ * one, so the walk follows those and prints the whole set. With a successful
  * build the hook prints nothing at all.
+ *
+ * Why no BuildResult.getFailures(): the hardened iteration reached for it,
+ * and the run after PR #6 died in script compilation with "Unresolved
+ * reference: failures" -- Gradle 8.11.1's BuildResult does not carry it. The
+ * getFailure() + reportableCauses walk below reaches everything that API
+ * would have returned. Verified locally against Gradle 8.11.1: a
+ * --continue build failing two tasks prints both chains, every Reason line
+ * prefixed, and a passing build prints nothing extra.
  *
  * Why the hook is a groovy.lang.Closure subclass: on Gradle 8.11.1 the
  * Kotlin DSL resolves buildFinished to its legacy Closure overload, and a
@@ -247,30 +258,26 @@ subprojects {
 val ciFailureHook = object : Closure<Unit>(null) {
     @Suppress("unused")
     fun doCall(result: org.gradle.BuildResult) {
-        val reported = result.failures
-        val failures = if (reported.isNullOrEmpty()) listOfNotNull(result.failure) else reported
-        if (failures.isEmpty()) return
+        val failure = result.failure ?: return
         println("e: ===== Gradle failure report (CI capture) =====")
-        println("e: ${failures.size} top-level failure(s); every message line is prefixed for the frozen grep")
-        failures.forEachIndexed { i, failure ->
-            println("e: --- failure [$i] ---")
-            val visited = java.util.IdentityHashMap<Any, Boolean>()
-            fun walk(t: Throwable?, depth: Int) {
-                if (t == null || visited.put(t, true) == true) return
-                val header = "${t.javaClass.name}: "
-                t.message?.lines()?.take(25)?.forEachIndexed { li, line ->
-                    println("e: [$i:$depth] ${if (li == 0) header else "      "}$line")
-                }
-                val causes: List<Throwable> = when (t) {
-                    is org.gradle.internal.exceptions.LocationAwareException -> t.reportableCauses
-                    is org.gradle.internal.exceptions.MultiCauseException -> t.causes
-                    else -> listOfNotNull(t.cause)
-                }
-                causes.forEach { walk(it, depth + 1) }
+        println("e: every message line below is prefixed for the frozen grep")
+        println("e: --- failure [0] ---")
+        val visited = java.util.IdentityHashMap<Any, Boolean>()
+        fun walk(t: Throwable?, depth: Int) {
+            if (t == null || visited.put(t, true) == true) return
+            val header = "${t.javaClass.name}: "
+            t.message?.lines()?.take(25)?.forEachIndexed { li, line ->
+                println("e: [0:$depth] ${if (li == 0) header else "      "}$line")
             }
-            walk(failure, 0)
-            failure.stackTrace.take(8).forEach { println("e:   at $it") }
+            val causes: List<Throwable> = when (t) {
+                is org.gradle.internal.exceptions.LocationAwareException -> t.reportableCauses
+                is org.gradle.internal.exceptions.MultiCauseException -> t.causes
+                else -> listOfNotNull(t.cause)
+            }
+            causes.forEach { walk(it, depth + 1) }
         }
+        walk(failure, 0)
+        failure.stackTrace.take(8).forEach { println("e:   at $it") }
     }
 }
 gradle.buildFinished(ciFailureHook)
