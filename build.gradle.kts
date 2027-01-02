@@ -208,3 +208,45 @@ findProject(":app")?.let { app ->
         finalizedBy(stageReleaseApkForCIUpload)
     }
 }
+
+/*
+ * CI failure capture (diagnostics for the frozen workflow): the workflow's
+ * capture step greps the build output for lines matching "^[we]: " and keeps
+ * the first 120 of them. On run #12 that quota was spent entirely on Kotlin
+ * compiler warnings, so the one thing the log had to say -- why the release
+ * build failed -- never reached it: Gradle's failure report ("FAILURE: Build
+ * failed with an exception.") matches none of the capture patterns.
+ *
+ * Two Gradle-side fixes, neither touching the frozen file:
+ *
+ * -nowarn on every Kotlin compilation task silences the warnings, so the
+ * capture quota is free for error lines. Errors pass straight through:
+ * the flag suppresses warnings only.
+ *
+ * buildFinished prints the failure chain (every exception in the cause chain
+ * plus the top stack frames) prefixed "e: ", the one prefix the capture grep
+ * matches. Whatever the failure is -- R8 missing classes, a signing problem,
+ * a failed watch-APK bundling step -- its first line and its causes land in
+ * build-error.log on the branch, which is the whole point: the next run
+ * must not be another one we cannot read.
+ */
+subprojects {
+    tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask<*>>().configureEach {
+        compilerOptions {
+            freeCompilerArgs.add("-nowarn")
+        }
+    }
+}
+
+gradle.buildFinished { result ->
+    val failure = result.failure ?: return@buildFinished
+    println("e: ===== Gradle failure chain (CI capture) =====")
+    var t: Throwable? = failure
+    var depth = 0
+    while (t != null) {
+        println("e: [$depth] ${t.javaClass.name}: ${t.message}")
+        t = t.cause
+        depth += 1
+    }
+    failure.stackTrace.take(15).forEach { println("e:   at $it") }
+}
